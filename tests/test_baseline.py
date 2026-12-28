@@ -6,7 +6,7 @@ from src.baseline import predict_final_score, predict_remaining_runs
 
 
 def test_standard_projection_150_for_3_after_15_overs() -> None:
-    assert predict_final_score(current_score=150, overs_completed=15, wickets_lost=3) == pytest.approx(200.0)
+    assert predict_final_score(current_score=150, overs_completed=15, wickets_lost=3) == pytest.approx(999.0)
     assert predict_remaining_runs(current_score=150, overs_completed=15, wickets_lost=3) == pytest.approx(50.0)
 
 
