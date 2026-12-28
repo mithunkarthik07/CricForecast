@@ -221,3 +221,46 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# CricForecast: generated data, model binaries, secrets and caches
+# Keep data/raw/ipl_json.zip, data/raw/ipl_2023_2026.zip and
+# scripts/filter_dataset.py tracked.
+# ---------------------------------------------------------------------------
+
+# Generated datasets (rebuilt from data/raw/ archives)
+data/processed/
+data/interim/
+*.parquet
+
+# Model binaries & serialized artifacts
+models/*.pkl
+models/*.joblib
+models/*.pickle
+models/*.ubj
+models/*.bin
+*.pkl
+*.joblib
+*.pickle
+*.ubj
+*.h5
+*.onnx
+
+# Secrets & local environment files
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Additional caches & OS files
+tmp/
+*.tmp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Explicitly retain raw input archives and filtering script
+!data/raw/ipl_json.zip
+!data/raw/ipl_2023_2026.zip
+!scripts/filter_dataset.py
