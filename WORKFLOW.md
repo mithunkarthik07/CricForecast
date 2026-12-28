@@ -122,7 +122,7 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 - [x] **1.4** Pin Python dependencies, document clean setup and configure `.gitignore` for generated data, model binaries, secrets and caches. Keep both input ZIPs and Mithun’s filtering script tracked.
 - [x] **1.5** Create `src/baseline.py` and `tests/test_baseline.py`. Test 150/3 after 15 overs → 200, zero runs, invalid overs and finished innings.
 - [x] **1.6** Create `.github/workflows/ci.yml` with exactly three independent jobs named as in the table. Run them on every pull request into `main` without path filters. Check out the repo, set up Python 3.11 and install the dependencies each job needs. Use the commands in the CI table above. A failed job must report failure.
-- [ ] **1.7** Once the three jobs appear on the first CI pull request, under **Settings → Rules → Rulesets**, create an active branch ruleset targeting `main`. Require a pull request and all three named GitHub Actions checks. Use zero required approvals and leave the bypass list empty.
+- [x] **1.7** Once the three jobs appear on the first CI pull request, under **Settings → Rules → Rulesets**, create an active branch ruleset targeting `main`. Require a pull request and all three named GitHub Actions checks. Use zero required approvals and leave the bypass list empty.
 
 **Phase complete when** both members can run the checks locally and see all three pass on the setup pull request. Verify on a temporary pull request that a deliberately incorrect expected value fails the tests and blocks merging. Restore the correct value and close the temporary pull request.
 
