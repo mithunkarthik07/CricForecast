@@ -113,15 +113,15 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 
 ### Vignesh
 
-- [ ] **1.1** Confirm both ZIPs from Mithun’s handoff are readable with Python’s `zipfile` module. Record their paths in `docs/data.md`. Leave the ZIPs and filtering script unchanged.
-- [ ] **1.2** Create `ci/check_archive.py` to check both ZIPs for readable JSON, licence files, required metadata and unique IDs within each archive. Confirm the filtered IDs match the full archive’s 2023–2026 IDs. Report missing or extra IDs and exit nonzero on failure. No training or test scoring in CI.
-- [ ] **1.3** Document the data source and agree on the 14 input fields with Mithun.
+- [x] **1.1** Confirm both ZIPs from Mithun’s handoff are readable with Python’s `zipfile` module. Record their paths in `docs/data.md`. Leave the ZIPs and filtering script unchanged.
+- [x] **1.2** Create `ci/check_archive.py` to check both ZIPs for readable JSON, licence files, required metadata and unique IDs within each archive. Confirm the filtered IDs match the full archive’s 2023–2026 IDs. Report missing or extra IDs and exit nonzero on failure. No training or test scoring in CI.
+- [x] **1.3** Document the data source and agree on the 14 input fields with Mithun.
 
 ### Mithun
 
-- [ ] **1.4** Pin Python dependencies, document clean setup and configure `.gitignore` for generated data, model binaries, secrets and caches. Keep both input ZIPs and Mithun’s filtering script tracked.
-- [ ] **1.5** Create `src/baseline.py` and `tests/test_baseline.py`. Test 150/3 after 15 overs → 200, zero runs, invalid overs and finished innings.
-- [ ] **1.6** Create `.github/workflows/ci.yml` with exactly three independent jobs named as in the table. Run them on every pull request into `main` without path filters. Check out the repo, set up Python 3.11 and install the dependencies each job needs. Use the commands in the CI table above. A failed job must report failure.
+- [x] **1.4** Pin Python dependencies, document clean setup and configure `.gitignore` for generated data, model binaries, secrets and caches. Keep both input ZIPs and Mithun’s filtering script tracked.
+- [x] **1.5** Create `src/baseline.py` and `tests/test_baseline.py`. Test 150/3 after 15 overs → 200, zero runs, invalid overs and finished innings.
+- [x] **1.6** Create `.github/workflows/ci.yml` with exactly three independent jobs named as in the table. Run them on every pull request into `main` without path filters. Check out the repo, set up Python 3.11 and install the dependencies each job needs. Use the commands in the CI table above. A failed job must report failure.
 - [ ] **1.7** Once the three jobs appear on the first CI pull request, under **Settings → Rules → Rulesets**, create an active branch ruleset targeting `main`. Require a pull request and all three named GitHub Actions checks. Use zero required approvals and leave the bypass list empty.
 
 **Phase complete when** both members can run the checks locally and see all three pass on the setup pull request. Verify on a temporary pull request that a deliberately incorrect expected value fails the tests and blocks merging. Restore the correct value and close the temporary pull request.
