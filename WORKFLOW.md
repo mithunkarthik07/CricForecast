@@ -130,19 +130,19 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 
 ### Vignesh
 
-- [ ] **2.1** Record checksums, counts and date ranges for both inputs. Build a reusable delivery parser and generate `all_deliveries.csv` from `ipl_json.zip` for historical lookups. Preserve match IDs, dates, team names, player IDs, innings and delivery order.
-- [ ] **2.2** Read `ipl_2023_2026.zip` directly with the same parser to generate `modern_ipl_deliveries.csv`. Normalise player, franchise and venue identifiers consistently across both tables. Reconcile IDs with the filtered ZIP before applying eligibility rules.
-- [ ] **2.3** Use the first regulation innings. Exclude super overs, reduced first-innings allocations and incomplete first innings. Keep legitimate early all-outs. Record every exclusion with a reason and count by season.
-- [ ] **2.4** Sum delivery total runs including extras, reconcile any innings penalties, and count legitimate dismissals. Wides and no-balls do not consume legal balls. Retired hurt does not count as a wicket.
-- [ ] **2.5** Use the recorded over boundaries. Validate legal ball counts and flag unusual overs for review. Generate one row after each completed over from 1 through 19 only while play can continue. Skip completed innings.
-- [ ] **2.6** Verify the batting pair after wickets or retirements. If the incoming batter is unknown at prediction time, mark that slot unknown. Never read the next delivery to identify them.
-- [ ] **2.7** Export `over_snapshots.csv` for eligible 2023–2026 first innings. Document column types and exclusions by reason and season. Provide a development-only view for Mithun. Keep 2026 out of exploratory analysis.
+- [x] **2.1** Record checksums, counts and date ranges for both inputs. Build a reusable delivery parser and generate `all_deliveries.csv` from `ipl_json.zip` for historical lookups. Preserve match IDs, dates, team names, player IDs, innings and delivery order.
+- [x] **2.2** Read `ipl_2023_2026.zip` directly with the same parser to generate `modern_ipl_deliveries.csv`. Normalise player, franchise and venue identifiers consistently across both tables. Reconcile IDs with the filtered ZIP before applying eligibility rules.
+- [x] **2.3** Use the first regulation innings. Exclude super overs, reduced first-innings allocations and incomplete first innings. Keep legitimate early all-outs. Record every exclusion with a reason and count by season.
+- [x] **2.4** Sum delivery total runs including extras, reconcile any innings penalties, and count legitimate dismissals. Wides and no-balls do not consume legal balls. Retired hurt does not count as a wicket.
+- [x] **2.5** Use the recorded over boundaries. Validate legal ball counts and flag unusual overs for review. Generate one row after each completed over from 1 through 19 only while play can continue. Skip completed innings.
+- [x] **2.6** Verify the batting pair after wickets or retirements. If the incoming batter is unknown at prediction time, mark that slot unknown. Never read the next delivery to identify them.
+- [x] **2.7** Export `over_snapshots.csv` for eligible 2023–2026 first innings. Document column types and exclusions by reason and season. Provide a development-only view for Mithun. Keep 2026 out of exploratory analysis.
 
 ### Mithun
 
-- [ ] **2.8** Build a small synthetic match using the agreed fields. Check that 150/3 after 15 overs projects to 200.
-- [ ] **2.9** Implement chronological splits by match ID and season. Reserve 2026 for final testing.
-- [ ] **2.10** Implement MAE, RMSE and R². Test the results against hand-calculated examples.
+- [x] **2.8** Build a small synthetic match using the agreed fields. Check that 150/3 after 15 overs projects to 200.
+- [x] **2.9** Implement chronological splits by match ID and season. Reserve 2026 for final testing.
+- [x] **2.10** Implement MAE, RMSE and R². Test the results against hand-calculated examples.
 - [ ] **2.11** Inspect development data for missing fields, duplicates and incorrect over counts.
 
 **Phase complete when** both members verify scores and wickets against a scorecard at overs 6, 10 and 15. Vignesh hands Mithun the development data and field definitions.
