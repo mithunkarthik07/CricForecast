@@ -151,12 +151,12 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 
 ### Vignesh
 
-- [ ] **3.1** Calculate prior batting averages, strike rates and phase-specific performance for the two current batters.
-- [ ] **3.2** Calculate player form across the previous 5 and 10 IPL appearances. Track how many innings and balls contributed. Document formulas, time windows and fallback rules in `docs/features.md`.
-- [ ] **3.3** Calculate team scoring and opposition bowling statistics for the remaining overs.
-- [ ] **3.4** Build venue lookups with sample counts and fallbacks for sparse histories.
-- [ ] **3.5** Combine the lookups in a shared function and test that future deliveries and matches cannot change earlier features.
-- [ ] **3.6** Generate `model_dataset.csv` and split it by season into development and sealed test files. Verify unique keys, nonnegative remaining runs and exactly one feature row per eligible snapshot. Document a rebuild command.
+- [x] **3.1** Calculate prior batting averages, strike rates and phase-specific performance for the two current batters.
+- [x] **3.2** Calculate player form across the previous 5 and 10 IPL appearances. Track how many innings and balls contributed. Document formulas, time windows and fallback rules in `docs/features.md`.
+- [x] **3.3** Calculate team scoring and opposition bowling statistics for the remaining overs.
+- [x] **3.4** Build venue lookups with sample counts and fallbacks for sparse histories.
+- [x] **3.5** Combine the lookups in a shared function and test that future deliveries and matches cannot change earlier features.
+- [x] **3.6** Generate `model_dataset.csv` and split it by season into development and sealed test files. Verify unique keys, nonnegative remaining runs and exactly one feature row per eligible snapshot. Document a rebuild command.
 
 ### Mithun
 
