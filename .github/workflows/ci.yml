@@ -4,6 +4,10 @@ on:
   pull_request:
     branches:
       - main
+  push:
+    branches:
+      - main
+  merge_group:
 
 jobs:
   quality:
@@ -21,8 +25,11 @@ jobs:
       - name: Install ruff
         run: python -m pip install ruff==0.11.12
 
-      - name: Run quality checks
-        run: python -m ruff check --select E9,F63,F7,F82 .
+      - name: Run strict static analysis (E, F, W, B, PIE, C4)
+        run: python -m ruff check --select E,F,W,B,PIE,C4 --ignore E501 .
+
+      - name: Verify bytecode compilation
+        run: python -m compileall -q src ci scripts tests
 
   data:
     name: CricForecast Data
@@ -36,8 +43,22 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Validate raw archives
+      - name: Validate raw Cricsheet archives
         run: python ci/check_archive.py
+
+      - name: Smoke-test delivery & snapshot pipeline on a sample 2023 match
+        run: |
+          python -c "
+          import json, zipfile
+          from src.data.delivery_parser import parse_match_deliveries
+          from src.data.snapshots import build_over_snapshots
+          with zipfile.ZipFile('data/raw/ipl_2023_2026.zip') as zf:
+              data = json.loads(zf.read('1359475.json').decode('utf-8'))
+          deliveries = parse_match_deliveries('1359475', data)
+          snaps, ex, unusual = build_over_snapshots(deliveries)
+          assert not ex and not unusual and len(snaps) == 19, f'Unexpected: ex={ex}, len={len(snaps)}'
+          print(f'Sample archive parse OK: {len(deliveries)} deliveries, {len(snaps)} snapshots')
+          "
 
   tests:
     name: CricForecast Tests
@@ -50,9 +71,39 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
-      - name: Install test dependencies
-        run: python -m pip install pytest==8.4.1
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
 
-      - name: Run tests
-        run: python -m pytest -q
+      - name: Run full test suite (strict markers)
+        run: python -m pytest -v --tb=short --strict-markers
+
+  merge-gate:
+    name: CricForecast Merge Gate
+    runs-on: ubuntu-latest
+    needs: [quality, data, tests]
+    if: always()
+    steps:
+      - name: Verify upstream CI jobs succeeded
+        run: |
+          echo "quality=${{ needs.quality.result }}"
+          echo "data=${{ needs.data.result }}"
+          echo "tests=${{ needs.tests.result }}"
+          if [ "${{ needs.quality.result }}" != "success" ] || \
+             [ "${{ needs.data.result }}" != "success" ] || \
+             [ "${{ needs.tests.result }}" != "success" ]; then
+            echo "Upstream check(s) failed; blocking merge into main."
+            exit 1
+          fi
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run merge-gate checks (SHA-256, exact counts, tracked artifacts)
+        run: python ci/check_merge_gate.py

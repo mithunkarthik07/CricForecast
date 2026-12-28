@@ -95,17 +95,18 @@ git push -u origin HEAD
 
 Use the actual filenames you created. Both pull requests target `main`. If you need changes from a merged task, commit your own edits first, then run `git fetch origin`, `git merge origin/main` and `git push` on your task branch.
 
-## Three checks before merging into main
+## Four checks before merging into main (and on push to main)
 
 | GitHub check | What it catches | Local command |
 |---|---|---|
-| CricForecast Quality | Python syntax errors, undefined names and a few common mistakes | `python -m ruff check --select E9,F63,F7,F82 .` |
-| CricForecast Data | Missing or unreadable ZIPs, missing licence, duplicate IDs, missing key match fields or missing project seasons | `python ci/check_archive.py` |
-| CricForecast Tests | Python tests, then a React production build once the frontend exists | `python -m pytest -q` |
+| CricForecast Quality | Python syntax errors, undefined names, bugbear issues, comprehension/pie anti-patterns, and bytecode compile failures | `python -m ruff check --select E,F,W,B,PIE,C4 --ignore E501 .` & `python -m compileall -q src ci scripts tests` |
+| CricForecast Data | Missing or unreadable ZIPs, missing licence, duplicate IDs, missing key match fields, missing project seasons, and sample archive parse smoke failure | `python ci/check_archive.py` |
+| CricForecast Tests | Pinned `requirements.txt` installation, Python tests with `--strict-markers`, then a React production build once the frontend exists | `python -m pytest -v --tb=short --strict-markers` |
+| CricForecast Merge Gate | Upstream job failures, raw ZIP SHA-256 drift, exact season count mismatches (`2023=74, 2024=71, 2025=74, 2026=74`), forbidden tracked files (`data/processed/`, binaries, secrets), and missing governance docs | `python ci/check_merge_gate.py` |
 
-Run from the repository root after installing `python -m pip install ruff==0.11.12 pytest==8.4.1` and any project dependencies. From Phase 5 onward, also run `npm ci` and `npm run build` inside `frontend/` within the existing Tests job. The three checks run in parallel. They do not enforce formatting, exact match counts, code coverage, model accuracy or reviewer approval. No training or held-out model evaluation runs in CI.
+Run from the repository root after installing `python -m pip install -r requirements.txt`. From Phase 5 onward, also run `npm ci` and `npm run build` inside `frontend/` within the existing Tests job. Quality, Data, and Tests run in parallel, followed by `CricForecast Merge Gate`; all four also run automatically on merges/pushes into `main`. They do not enforce line wrapping, code coverage thresholds, model accuracy, or reviewer approval. No training or held-out model evaluation runs in CI.
 
-**Merge policy** — Wait for all three checks to pass on the latest commit. If one fails, fix it on the same branch and push again. Merge each task manually once its dependencies are satisfied and all three checks pass. The phase review does not block independent task merges.
+**Merge policy** — Wait for all four checks to pass on the latest commit. If one fails, fix it on the same branch and push again. Merge each task manually once its dependencies are satisfied and all four checks pass. The phase review does not block independent task merges.
 
 Private repositories need a GitHub plan that supports [branch rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository). Without enforcement, CI reports results but the team must follow the merge policy manually.
 
