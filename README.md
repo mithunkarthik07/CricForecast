@@ -40,14 +40,18 @@ Generated datasets (`data/processed/`), model binaries, secrets and local caches
 Run from the repository root:
 
 ```bash
-# Quality (syntax errors, undefined names, common mistakes)
-python -m ruff check --select E9,F63,F7,F82 .
+# Quality (strict static checks + bytecode compilation)
+python -m ruff check --select E,F,W,B,PIE,C4 --ignore E501 .
+python -m compileall -q src ci scripts tests
 
-# Data integrity (available once Task 1.2 is merged)
+# Data integrity
 python ci/check_archive.py
 
-# Tests (available once Task 1.5 is merged)
-python -m pytest -q
+# Tests
+python -m pytest -v --tb=short --strict-markers
+
+# Merge gate (raw ZIP SHA-256, exact counts, tracked-file policy)
+python ci/check_merge_gate.py
 ```
 
 ## Data Attribution
