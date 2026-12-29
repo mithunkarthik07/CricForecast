@@ -188,7 +188,7 @@ export const VALIDATION_RESULTS: ValidationRow[] = [
 ];
 
 export const HELD_OUT_2026_RESULTS = {
-  modelVersion: "cricforecast-xgb-v1.1.0 (locked 2023–2025 fit)",
+  modelVersion: "cricforecast-xgb-v1.2.0 (locked 2023–2025 fit)",
   testMatches: 71,
   testRows: 1344,
   mlModel: {

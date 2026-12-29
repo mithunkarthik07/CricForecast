@@ -121,111 +121,111 @@
     },
     {
       "group": "plus_batter_history_form",
-      "feature_count": 49,
+      "feature_count": 67,
       "folds": {
         "validation_a_2024": {
           "all_overs": {
-            "mae": 19.381,
-            "rmse": 25.2483,
-            "r2": 0.7987,
+            "mae": 19.5532,
+            "rmse": 25.2718,
+            "r2": 0.7983,
             "rows": 1327
           },
           "over_15": {
-            "mae": 13.9484,
-            "rmse": 18.0747,
-            "r2": -0.2975,
+            "mae": 14.1323,
+            "rmse": 18.6062,
+            "r2": -0.3749,
             "rows": 70
           }
         },
         "validation_b_2025": {
           "all_overs": {
-            "mae": 16.1476,
-            "rmse": 22.1725,
-            "r2": 0.8428,
+            "mae": 16.3325,
+            "rmse": 22.3728,
+            "r2": 0.8399,
             "rows": 1355
           },
           "over_15": {
-            "mae": 8.6626,
-            "rmse": 11.6806,
-            "r2": 0.4466,
+            "mae": 9.5202,
+            "rmse": 12.6154,
+            "r2": 0.3545,
             "rows": 71
           }
         }
       },
-      "mean_all_overs_mae": 17.7643,
-      "mean_over_15_mae": 11.3055
+      "mean_all_overs_mae": 17.9428,
+      "mean_over_15_mae": 11.8263
     },
     {
       "group": "plus_team_opposition",
-      "feature_count": 56,
+      "feature_count": 77,
       "folds": {
         "validation_a_2024": {
           "all_overs": {
-            "mae": 19.2069,
-            "rmse": 25.1572,
-            "r2": 0.8002,
+            "mae": 19.6671,
+            "rmse": 25.3099,
+            "r2": 0.7977,
             "rows": 1327
           },
           "over_15": {
-            "mae": 13.0623,
-            "rmse": 17.0768,
-            "r2": -0.1582,
+            "mae": 13.5235,
+            "rmse": 17.4949,
+            "r2": -0.2156,
             "rows": 70
           }
         },
         "validation_b_2025": {
           "all_overs": {
-            "mae": 16.7164,
-            "rmse": 22.4694,
-            "r2": 0.8385,
+            "mae": 16.8943,
+            "rmse": 22.5121,
+            "r2": 0.8379,
             "rows": 1355
           },
           "over_15": {
-            "mae": 10.1428,
-            "rmse": 12.912,
-            "r2": 0.3238,
+            "mae": 10.5388,
+            "rmse": 13.546,
+            "r2": 0.2558,
             "rows": 71
           }
         }
       },
-      "mean_all_overs_mae": 17.9616,
-      "mean_over_15_mae": 11.6026
+      "mean_all_overs_mae": 18.2807,
+      "mean_over_15_mae": 12.0312
     },
     {
       "group": "all_features_plus_venue",
-      "feature_count": 59,
+      "feature_count": 90,
       "folds": {
         "validation_a_2024": {
           "all_overs": {
-            "mae": 19.1648,
-            "rmse": 25.008,
-            "r2": 0.8025,
+            "mae": 20.1257,
+            "rmse": 26.0505,
+            "r2": 0.7857,
             "rows": 1327
           },
           "over_15": {
-            "mae": 12.829,
-            "rmse": 16.3062,
-            "r2": -0.056,
+            "mae": 12.8771,
+            "rmse": 16.564,
+            "r2": -0.0897,
             "rows": 70
           }
         },
         "validation_b_2025": {
           "all_overs": {
-            "mae": 16.737,
-            "rmse": 22.3848,
-            "r2": 0.8398,
+            "mae": 17.0235,
+            "rmse": 22.5579,
+            "r2": 0.8373,
             "rows": 1355
           },
           "over_15": {
-            "mae": 9.9437,
-            "rmse": 12.989,
-            "r2": 0.3157,
+            "mae": 10.7425,
+            "rmse": 13.9253,
+            "r2": 0.2135,
             "rows": 71
           }
         }
       },
-      "mean_all_overs_mae": 17.9509,
-      "mean_over_15_mae": 11.3864
+      "mean_all_overs_mae": 18.5746,
+      "mean_over_15_mae": 11.8098
     }
   ],
   "best_all_overs_group": "match_state",

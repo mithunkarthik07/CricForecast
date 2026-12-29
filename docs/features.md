@@ -1,6 +1,6 @@
 # CricForecast Phase 3 Feature Engineering (`docs/features.md`)
 
-This document defines the 59 engineered features, historical time windows, fallback rules, and rebuild commands for `model_dataset.csv`, `development.csv`, and `test_2026.csv` (Tasks 3.1–3.6).
+This document defines the 90 engineered features (59 base + 31 enhanced domain/interaction features), historical time windows, fallback rules, and rebuild commands for `model_dataset.csv`, `development.csv`, and `test_2026.csv`.
 
 ## Rebuild Command
 
@@ -70,3 +70,30 @@ Features:
 - `venue_match_count`: Prior eligible first innings at `venue` before `cutoff_date`
 - `venue_first_innings_avg`: Mean final score at `venue` (fallback: league mean first-innings score, or `175.0`)
 - `venue_rem_runs_avg`: Mean runs added after `overs_completed` at `venue` (using the same season-priority and league fallback rules)
+
+
+### 8. Settled Batter Performance (14 features)
+Derived automatically from ball-by-ball `BatterInningsRecord` (`match_date < cutoff_date`) and live `(runs_a/b, balls_a/b)` without additional user inputs:
+- `batter_*_is_settled`: `1` if `balls >= 10` or `runs >= 15`, else `0`; `pair_settled_count = is_settled_a + is_settled_b`
+- `batter_*_cond_sr`: historical comparable strike rate (settled/death-settled SR when set; early + phase SR when newly arrived)
+- `batter_*_accel_delta`: `settled_sr - early_sr` (`balls > 10` vs. `balls <= 10`)
+- `batter_*_dismissal_prob`: comparable-state historical dismissal probability (`settled_dismissed / settled_reached` vs. `early_dismissed / innings`)
+- `batter_*_finishing_sr`: settled death-over strike rate (fallback: overall death SR → prior SR)
+- Symmetric pair means: `pair_mean_accel_delta`, `pair_mean_dismissal_prob`, `pair_mean_finishing_sr`
+
+### 9. Partnership Performance & Batting Recovery (7 features)
+- `partnership_sr`, `partnership_avg_contrib`, `partnership_sample_balls`, `partnership_has_sufficient`: pair history (`>= 18` balls & `>= 2` stands) with automatic team-level fallback
+- `team_post_wicket_rr`, `team_cond_rem_rr`, `team_recovery_ratio`: historical scoring rate immediately after wickets fall and remaining run rate under comparable wickets lost
+
+### 10. Enhanced Venue Intelligence (4 features)
+- `venue_cond_rem_runs`, `venue_cond_rem_rr`: remaining runs at `venue` filtered to comparable wicket states (`abs(cum_wickets - wickets_lost) <= 1`)
+- `venue_rem_runs_std`: remaining-runs standard deviation at `venue` from `overs_completed`
+- `venue_recent_trend_total`: mean first-innings total over last 5 venue matches minus overall venue average
+
+### 11. Domain Feature Interactions (6 features)
+- `inter_bat_vs_bowl`: batting pair SR vs. opposition remaining economy
+- `inter_depth_x_wickets_rem`: `wickets_in_hand * team_rem_rr`
+- `inter_finishing_x_balls_rem`: `(pair_mean_finishing_sr / 100) * overs_remaining`
+- `inter_venue_x_opp_bowling`: `venue_cond_rem_runs * (opp_rem_econ / 8.50)`
+- `inter_crr_x_hist_accel`: `current_run_rate * max(0.5, 1 + pair_mean_accel_delta / 100)`
+- `inter_bat_pos_vs_opp_wickets`: expected survival/scoring strength vs. opposition wicket rate

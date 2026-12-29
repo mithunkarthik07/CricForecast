@@ -3,7 +3,7 @@
 Audit performed strictly on `development.csv` (`2023`–`2025`, `2026` excluded).
 
 - **Rows audited:** 4,067
-- **Features audited:** 59
+- **Features audited:** 90
 - **Columns with NaN/missing values:** 0
 - **Columns with non-finite values:** 0
 
@@ -32,10 +32,10 @@ Audit performed strictly on `development.csv` (`2023`–`2025`, `2026` excluded)
 
 ## Manual-Entry Availability Classification
 
-- **Directly derived from the 14 manual inputs:** 16 features
+- **Directly derived from the 12 manual inputs:** 16 features
 - **Live state with historical prior fallback (`balls == 0`):** 2 features (`live_sr_a, live_sr_b`)
-- **Supplied automatically via backend historical lookups:** 41 features
-- **All 59 model features are available at prediction time** using the 14 manual inputs + backend `HistoricalStore` lookups.
+- **Supplied automatically via backend historical lookups:** 72 features
+- **All 90 model features are available at prediction time** using the 12 manual inputs + backend `HistoricalStore` lookups.
 
 ### Inputs Flagged as Unavailable During Manual Entry
 

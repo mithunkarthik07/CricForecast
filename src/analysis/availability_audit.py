@@ -54,7 +54,7 @@ UNAVAILABLE_MANUAL_INPUTS: dict[str, str] = {
 
 
 def classify_feature_availability() -> dict[str, list[str]]:
-    """Classify all 59 model features by how they are supplied during manual entry."""
+    """Classify all engineered model features by how they are supplied during manual entry."""
     direct_set = set(DIRECT_MANUAL_FEATURES)
     live_sr_set = set(LIVE_SR_FEATURES)
 
@@ -179,10 +179,10 @@ def _write_markdown_report(audit: dict, out_path: Path) -> None:
         "",
         "## Manual-Entry Availability Classification",
         "",
-        f"- **Directly derived from the 14 manual inputs:** {len(avail['direct_from_14_inputs'])} features",
+        f"- **Directly derived from the 12 manual inputs:** {len(avail['direct_from_14_inputs'])} features",
         f"- **Live state with historical prior fallback (`balls == 0`):** {len(avail['hybrid_live_with_prior_fallback'])} features (`{', '.join(avail['hybrid_live_with_prior_fallback'])}`)",
         f"- **Supplied automatically via backend historical lookups:** {len(avail['backend_historical_lookup'])} features",
-        "- **All 59 model features are available at prediction time** using the 14 manual inputs + backend `HistoricalStore` lookups.",
+        f"- **All {audit['feature_count']} model features are available at prediction time** using the 12 manual inputs + backend `HistoricalStore` lookups.",
         "",
         "### Inputs Flagged as Unavailable During Manual Entry",
         "",

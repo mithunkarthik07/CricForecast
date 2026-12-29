@@ -1,5 +1,5 @@
 {
-  "model_version": "cricforecast-xgb-v1.1.0",
+  "model_version": "cricforecast-xgb-v1.2.0",
   "model_family": "xgboost",
   "stage_name": "stage_1_match_state",
   "feature_order": [

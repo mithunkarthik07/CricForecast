@@ -71,8 +71,8 @@ def test_raw_match_feature_reproduction_and_cutoff_enforcement() -> None:
 
 
 def test_training_and_prediction_input_names_order_and_parity() -> None:
-    """Verify FEATURE_COLUMNS order, OUTPUT_DATASET_COLUMNS layout, and 14-input API parity."""
-    assert len(FEATURE_COLUMNS) == 59
+    """Verify FEATURE_COLUMNS order, OUTPUT_DATASET_COLUMNS layout, and input parity."""
+    assert len(FEATURE_COLUMNS) == 90
     assert OUTPUT_DATASET_COLUMNS[:6] == (
         "match_id",
         "match_date",
