@@ -5,7 +5,7 @@ Held-out `2026` data remained sealed throughout all tuning and selection.
 
 - **Random seed:** `42`
 - **Versions:** `scikit-learn==1.9.1`, `xgboost==3.2.0`
-- **Total grid trials evaluated:** `235`
+- **Total grid trials evaluated:** `330`
 
 ## Validation Fold Sizes
 
@@ -19,27 +19,28 @@ Held-out `2026` data remained sealed throughout all tuning and selection.
 | Model Family | Stage | Feats | Mean MAE | Mean RMSE | Mean R² (Rem) | Mean R² (Total) | O6 MAE | O10 MAE | O15 MAE | O19 MAE |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `run_rate_baseline` | `none` | 0 | **25.98** | 37.61 | 0.550 | -0.056 | 29.98 | 22.00 | 14.48 | 5.48 |
-| `linear_regression` | `stage_1_match_state` | 7 | **16.93** | 22.98 | 0.832 | 0.605 | 21.65 | 16.59 | 10.16 | 7.65 |
-| `knn` | `stage_1_match_state` | 7 | **17.24** | 23.31 | 0.827 | 0.594 | 21.63 | 16.18 | 10.99 | 8.54 |
-| `random_forest` | `stage_1_match_state` | 7 | **16.97** | 23.16 | 0.829 | 0.600 | 22.39 | 17.11 | 10.35 | 4.92 |
-| `xgboost` | `stage_1_match_state` | 7 | **16.64** | 22.86 | 0.834 | 0.610 | 22.15 | 15.74 | 9.79 | 5.22 |
+| `linear_regression` | `stage_2_curated_domain` | 14 | **16.79** | 22.50 | 0.839 | 0.622 | 21.10 | 16.40 | 9.88 | 7.39 |
+| `knn` | `stage_2_curated_domain` | 14 | **17.22** | 23.06 | 0.831 | 0.604 | 21.77 | 16.22 | 10.62 | 9.56 |
+| `random_forest` | `stage_2_curated_domain` | 14 | **16.91** | 22.79 | 0.834 | 0.613 | 21.20 | 16.94 | 10.78 | 5.03 |
+| `xgboost` | `stage_2_curated_domain` | 14 | **16.00** | 21.69 | 0.850 | 0.649 | 20.30 | 15.48 | 9.67 | 5.23 |
 
 ## Staged Feature Ablation Summary (Best Tuned MAE per Stage & Family)
 
 | Stage | Feats | Linear | KNN | Random Forest | XGBoost |
 |---|---:|---:|---:|---:|---:|
-| `stage_1_match_state` | 7 | 16.93 | 17.24 | 16.97 | 16.64 |
-| `stage_2_plus_batters_and_settled` | 60 | 18.07 | 25.39 | 17.68 | 18.21 |
-| `stage_3_plus_partnership_team_opp` | 74 | 18.66 | 23.19 | 17.57 | 17.56 |
-| `stage_4_plus_enhanced_venue` | 81 | 18.83 | 22.18 | 17.53 | 17.63 |
-| `stage_5_plus_interactions` | 87 | 19.01 | 21.44 | 17.52 | 17.69 |
+| `stage_1_match_state` | 7 | 16.93 | 17.24 | 16.97 | 16.44 |
+| `stage_2_curated_domain` | 14 | 16.79 | 17.22 | 16.91 | 16.00 |
+| `stage_3_plus_batters_and_settled` | 60 | 18.07 | 25.39 | 17.68 | 17.76 |
+| `stage_4_plus_partnership_team_opp` | 74 | 18.66 | 23.19 | 17.57 | 17.56 |
+| `stage_5_plus_enhanced_venue` | 81 | 18.83 | 22.18 | 17.53 | 17.63 |
+| `stage_6_plus_interactions` | 87 | 19.01 | 21.44 | 17.52 | 17.69 |
 
 ## Selected Pipeline (Frozen Prior to 2026 Testing)
 
 - **Model family:** `xgboost`
-- **Feature stage:** `stage_1_match_state` (`7` features)
-- **Hyperparameters:** `{"n_estimators": 100, "max_depth": 4, "learning_rate": 0.06, "subsample": 0.9, "colsample_bytree": 0.9}`
-- **2-Fold Mean MAE:** `16.64` runs (`RMSE=22.86`, `R²_rem=0.834`, `R²_total=0.610`)
+- **Feature stage:** `stage_2_curated_domain` (`14` features)
+- **Hyperparameters:** `{"architecture": "hybrid_ridge_xgb", "ridge_alpha": 20.0, "n_estimators": 150, "max_depth": 3, "learning_rate": 0.03, "subsample": 0.8, "colsample_bytree": 0.8, "min_child_weight": 15, "reg_lambda": 10.0}`
+- **2-Fold Mean MAE:** `16.00` runs (`RMSE=21.69`, `R²_rem=0.850`, `R²_total=0.649`)
 
 ## Chart
 

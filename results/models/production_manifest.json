@@ -1,7 +1,7 @@
 {
-  "model_version": "cricforecast-xgb-v1.2.0",
+  "model_version": "cricforecast-xgb-v1.3.0",
   "model_family": "xgboost",
-  "stage_name": "stage_1_match_state",
+  "stage_name": "stage_2_curated_domain",
   "feature_order": [
     "overs_completed",
     "current_score",
@@ -9,20 +9,30 @@
     "wickets_in_hand",
     "balls_left",
     "current_run_rate",
-    "run_rate_projection"
+    "run_rate_projection",
+    "pair_balls",
+    "pair_runs",
+    "team_rem_runs_avg",
+    "team_rem_wickets_avg",
+    "venue_cond_rem_runs",
+    "inter_depth_x_wickets_rem",
+    "inter_crr_x_hist_accel"
   ],
-  "feature_count": 7,
+  "feature_count": 14,
   "hyperparameters": {
-    "n_estimators": 100,
-    "max_depth": 4,
-    "learning_rate": 0.06,
-    "subsample": 0.9,
-    "colsample_bytree": 0.9
+    "architecture": "hybrid_ridge_xgb",
+    "ridge_alpha": 20.0,
+    "n_estimators": 150,
+    "max_depth": 3,
+    "learning_rate": 0.03,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 15,
+    "reg_lambda": 10.0
   },
   "random_seed": 42,
   "preprocessing_steps": [
     "imputer",
-    "selector",
     "model"
   ],
   "refit_seasons": [

@@ -22,7 +22,6 @@ from src.features.feature_builder import (
 )
 from src.features.historical_store import HistoricalStore
 from src.models.train_and_tune import (
-    MATCH_STATE_FEATURES,
     RANDOM_SEED,
     build_estimator_pipeline,
 )
@@ -149,8 +148,8 @@ def test_reproduce_selected_model_sample_over_prediction() -> None:
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     selected = summary["selected_pipeline"]
     assert selected["model_family"] == "xgboost"
-    assert selected["stage_name"] == "stage_1_match_state"
-    assert tuple(selected["features"]) == MATCH_STATE_FEATURES
+    assert selected["stage_name"] == "stage_2_curated_domain"
+    selected_features = list(selected["features"])
 
     deliveries = _load_raw_match_deliveries(["1359475", "1359476", "1359477", "1359478"])
     store = HistoricalStore.from_deliveries(deliveries)
@@ -164,7 +163,7 @@ def test_reproduce_selected_model_sample_over_prediction() -> None:
             train_rows.append({**feats, "remaining_runs": snap["remaining_runs"]})
 
     train_df = pd.DataFrame(train_rows)
-    x_train = train_df[list(MATCH_STATE_FEATURES)]
+    x_train = train_df[selected_features]
     y_train = train_df["remaining_runs"].astype(float)
 
     model_a = build_estimator_pipeline(
@@ -187,8 +186,8 @@ def test_reproduce_selected_model_sample_over_prediction() -> None:
         live_payload, store, cutoff_date=sample_snap["match_date"]
     )
 
-    x_offline = pd.DataFrame([offline_feats])[list(MATCH_STATE_FEATURES)]
-    x_live = pd.DataFrame([live_feats])[list(MATCH_STATE_FEATURES)]
+    x_offline = pd.DataFrame([offline_feats])[selected_features]
+    x_live = pd.DataFrame([live_feats])[selected_features]
 
     pred_rem_a = max(0.0, float(model_a.predict(x_offline)[0]))
     pred_rem_b = max(0.0, float(model_b.predict(x_live)[0]))

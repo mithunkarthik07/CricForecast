@@ -24,7 +24,7 @@ export function computeMockPrediction(input: PredictionRequest): PredictionRespo
     predicted_remaining_runs: rawRemaining,
     predicted_final_score: predictedFinal,
     run_rate_projection: Number(runRateProjection.toFixed(1)),
-    model_version: "cricforecast-xgb-v1.2.0 (mock)",
+    model_version: "cricforecast-xgb-v1.3.0 (mock)",
     fallback_warnings: warnings,
     source: "mock",
   };

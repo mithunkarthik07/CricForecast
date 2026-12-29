@@ -73,7 +73,7 @@ def test_run_and_save_validation_study_writes_reports(tmp_path: Path) -> None:
     }
     df = pd.read_csv(csv_path)
     summary = run_validation_study(df, param_grids=small_grids)
-    assert summary["total_trials"] == 20
+    assert summary["total_trials"] == 4 * len(FEATURE_STAGES)
     assert summary["selected_pipeline"]["model_family"] in {
         "linear_regression",
         "knn",
@@ -91,3 +91,29 @@ def test_run_and_save_validation_study_writes_reports(tmp_path: Path) -> None:
     assert (results_dir / "validation_summary.json").is_file()
     assert (results_dir / "validation_report.md").is_file()
     assert (results_dir / "validation_comparison.png").is_file()
+
+
+def test_hybrid_ridge_xgb_pipeline_fits_and_predicts_non_negative(tmp_path: Path) -> None:
+    from src.models.train_and_tune import CURATED_DOMAIN_FEATURES, build_estimator_pipeline
+
+    df = _synthetic_dev_dataset()
+    cols = list(CURATED_DOMAIN_FEATURES)
+    pipe = build_estimator_pipeline(
+        "xgboost",
+        {
+            "architecture": "hybrid_ridge_xgb",
+            "ridge_alpha": 20.0,
+            "n_estimators": 10,
+            "max_depth": 2,
+            "learning_rate": 0.1,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "min_child_weight": 2,
+            "reg_lambda": 5.0,
+        },
+        random_seed=42,
+    )
+    pipe.fit(df[cols].astype(float).to_numpy(), df["remaining_runs"].astype(float).to_numpy())
+    preds = pipe.predict(df[cols].astype(float).to_numpy())
+    assert len(preds) == len(df)
+    assert (preds >= 0.0).all()
