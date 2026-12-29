@@ -45,11 +45,12 @@ def _synthetic_dev_dataset() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def test_feature_stages_cover_all_59_features_progressively() -> None:
+def test_feature_stages_cover_all_56_non_recent_features_progressively() -> None:
     counts = [len(cols) for _, cols in FEATURE_STAGES]
     assert counts == sorted(counts)
-    assert counts[-1] == len(FEATURE_COLUMNS)
-    assert set(FEATURE_STAGES[-1][1]) == set(FEATURE_COLUMNS)
+    expected = set(FEATURE_COLUMNS) - {"last_5_runs", "last_5_wickets", "recent_run_rate"}
+    assert counts[-1] == len(expected)
+    assert set(FEATURE_STAGES[-1][1]) == expected
 
 
 def test_run_validation_study_rejects_2026_data() -> None:

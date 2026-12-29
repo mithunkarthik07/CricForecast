@@ -10,7 +10,7 @@ from src.data.normalise import UNKNOWN_BATTER, normalise_player, normalise_team
 
 
 class PredictRequest(BaseModel):
-    """14 shared match-state and batter inputs for first-innings score prediction."""
+    """12 shared match-state and batter inputs for first-innings score prediction."""
 
     batting_team: str = Field(..., min_length=1)
     bowling_team: str = Field(..., min_length=1)
@@ -24,8 +24,6 @@ class PredictRequest(BaseModel):
     batter_b: str = Field(..., min_length=1)
     runs_b: int
     balls_b: int
-    last_5_runs: int
-    last_5_wickets: int
 
     @model_validator(mode="after")
     def validate_match_rules(self) -> PredictRequest:
@@ -61,19 +59,10 @@ class PredictRequest(BaseModel):
             ("balls_a", self.balls_a),
             ("runs_b", self.runs_b),
             ("balls_b", self.balls_b),
-            ("last_5_runs", self.last_5_runs),
-            ("last_5_wickets", self.last_5_wickets),
         )
         for field_name, val in non_negative_fields:
             if val < 0:
                 raise ValueError(f"{field_name}: Value must be 0 or greater.")
-
-        if self.last_5_runs > self.current_score:
-            raise ValueError("last_5_runs: Last 5 overs runs cannot exceed current score.")
-        if self.last_5_wickets > self.wickets_lost:
-            raise ValueError(
-                "last_5_wickets: Last 5 overs wickets cannot exceed total wickets lost."
-            )
 
         ba = normalise_player(self.batter_a)
         bb = normalise_player(self.batter_b)

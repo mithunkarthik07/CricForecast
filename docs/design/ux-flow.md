@@ -10,8 +10,8 @@ This specification defines the user journey, desktop and mobile wireframes, visu
    - From `Home`, user clicks **"Launch Score Predictor"** (or uses top nav: `Home | Predictor | Analytics | Model Performance | About`).
 2. **Select Fixture Context (3 fields):**
    - Select `batting_team`, `bowling_team` (must differ from `batting_team`), and `venue`.
-3. **Enter Live Match State (3 fields) + Recent Form (2 fields):**
-   - `overs_completed` (`1..19`), `current_score` (`>= 0`), `wickets_lost` (`0..9`), `last_5_runs` (`0..current_score`), `last_5_wickets` (`0..wickets_lost`).
+3. **Enter Live Match State (3 fields):**
+   - `overs_completed` (`1..19`), `current_score` (`>= 0`), `wickets_lost` (`0..9`).
 4. **Enter Active Batting Pair (6 fields):**
    - `batter_a` (`"Unknown"` option clearly selectable at top of list), `runs_a`, `balls_a`.
    - `batter_b` (`"Unknown"` option clearly selectable; cannot match `batter_a` unless `"Unknown"`), `runs_b`, `balls_b`.
@@ -42,7 +42,7 @@ This specification defines the user journey, desktop and mobile wireframes, visu
 +------------------------------------------------------------------------------+
 | PREDICTOR                                          [ Model: xgb-v1.0.0 ]     |
 +--------------------------------------+---------------------------------------+
-| 14-INPUT MATCH FORM (Left 5 cols)    | FORECAST & CHART (Right 7 cols)       |
+| 14-INPUT MATCH FORM -> 12-INPUT FORM    | FORECAST & CHART (Right 7 cols)       |
 |                                      |                                       |
 | Fixture                              | +----------------+ +----------------+ |
 | [ Batting Team v ] [ Bowling Team v ]| | ML PREDICTED   | | RUN-RATE       | |

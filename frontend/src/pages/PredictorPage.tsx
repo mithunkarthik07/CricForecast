@@ -18,14 +18,12 @@ const INITIAL_FORM: PredictionRequest = {
   overs_completed: 15,
   current_score: 150,
   wickets_lost: 3,
-  batter_a: "Virat Kohli",
+  batter_a: "V Kohli",
   runs_a: 78,
   balls_a: 45,
-  batter_b: "Tim David",
+  batter_b: "TH David",
   runs_b: 24,
   balls_b: 12,
-  last_5_runs: 52,
-  last_5_wickets: 1,
 };
 
 export function PredictorPage() {
@@ -107,7 +105,7 @@ export function PredictorPage() {
         <div>
           <h1 id="predictor-heading">First-Innings Score Predictor</h1>
           <p className="muted">
-            Enter the 14 match-state fields at the end of any completed over (1–19).
+            Enter the 12 match-state fields at the end of any completed over (1–19).
           </p>
         </div>
         <button type="button" className="btn-secondary" onClick={handleReset}>
@@ -296,37 +294,6 @@ export function PredictorPage() {
                   onChange={(e) => updateField("balls_b", Number(e.target.value))}
                 />
                 {errors.balls_b && <span className="field-error">{errors.balls_b}</span>}
-              </div>
-            </div>
-          </fieldset>
-
-          <fieldset className="form-group">
-            <legend>4. Recent Form (Last 5 Overs)</legend>
-            <div className="field-grid">
-              <div className="field">
-                <label htmlFor="last_5_runs">Last 5 Overs Runs</label>
-                <input
-                  id="last_5_runs"
-                  type="number"
-                  min={0}
-                  value={form.last_5_runs}
-                  onChange={(e) => updateField("last_5_runs", Number(e.target.value))}
-                />
-                {errors.last_5_runs && <span className="field-error">{errors.last_5_runs}</span>}
-              </div>
-              <div className="field">
-                <label htmlFor="last_5_wickets">Last 5 Overs Wickets</label>
-                <input
-                  id="last_5_wickets"
-                  type="number"
-                  min={0}
-                  max={9}
-                  value={form.last_5_wickets}
-                  onChange={(e) => updateField("last_5_wickets", Number(e.target.value))}
-                />
-                {errors.last_5_wickets && (
-                  <span className="field-error">{errors.last_5_wickets}</span>
-                )}
               </div>
             </div>
           </fieldset>

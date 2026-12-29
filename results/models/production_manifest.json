@@ -1,5 +1,5 @@
 {
-  "model_version": "cricforecast-xgb-v1.0.0",
+  "model_version": "cricforecast-xgb-v1.1.0",
   "model_family": "xgboost",
   "stage_name": "stage_1_match_state",
   "feature_order": [
@@ -9,16 +9,13 @@
     "wickets_in_hand",
     "balls_left",
     "current_run_rate",
-    "run_rate_projection",
-    "last_5_runs",
-    "last_5_wickets",
-    "recent_run_rate"
+    "run_rate_projection"
   ],
-  "feature_count": 10,
+  "feature_count": 7,
   "hyperparameters": {
-    "n_estimators": 200,
+    "n_estimators": 100,
     "max_depth": 4,
-    "learning_rate": 0.03,
+    "learning_rate": 0.06,
     "subsample": 0.9,
     "colsample_bytree": 0.9
   },

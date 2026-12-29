@@ -19,26 +19,26 @@ Held-out `2026` data remained sealed throughout all tuning and selection.
 | Model Family | Stage | Feats | Mean MAE | Mean RMSE | Mean R² (Rem) | Mean R² (Total) | O6 MAE | O10 MAE | O15 MAE | O19 MAE |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `run_rate_baseline` | `none` | 0 | **25.98** | 37.61 | 0.550 | -0.056 | 29.98 | 22.00 | 14.48 | 5.48 |
-| `linear_regression` | `stage_1_match_state` | 10 | **16.85** | 22.85 | 0.834 | 0.610 | 21.78 | 16.52 | 9.93 | 8.02 |
-| `knn` | `stage_1_match_state` | 10 | **17.61** | 23.50 | 0.824 | 0.588 | 21.56 | 15.75 | 11.64 | 11.82 |
-| `random_forest` | `stage_1_match_state` | 10 | **16.95** | 23.17 | 0.829 | 0.599 | 22.16 | 17.05 | 10.37 | 5.00 |
-| `xgboost` | `stage_1_match_state` | 10 | **16.73** | 22.96 | 0.832 | 0.607 | 22.36 | 16.14 | 10.16 | 5.54 |
+| `linear_regression` | `stage_1_match_state` | 7 | **16.93** | 22.98 | 0.832 | 0.605 | 21.65 | 16.59 | 10.16 | 7.65 |
+| `knn` | `stage_1_match_state` | 7 | **17.24** | 23.31 | 0.827 | 0.594 | 21.63 | 16.18 | 10.99 | 8.54 |
+| `random_forest` | `stage_1_match_state` | 7 | **16.97** | 23.16 | 0.829 | 0.600 | 22.39 | 17.11 | 10.35 | 4.92 |
+| `xgboost` | `stage_1_match_state` | 7 | **16.64** | 22.86 | 0.834 | 0.610 | 22.15 | 15.74 | 9.79 | 5.22 |
 
 ## Staged Feature Ablation Summary (Best Tuned MAE per Stage & Family)
 
 | Stage | Feats | Linear | KNN | Random Forest | XGBoost |
 |---|---:|---:|---:|---:|---:|
-| `stage_1_match_state` | 10 | 16.85 | 17.61 | 16.95 | 16.73 |
-| `stage_2_plus_batters` | 49 | 17.83 | 23.76 | 17.63 | 18.15 |
-| `stage_3_plus_team_opposition` | 56 | 18.21 | 21.61 | 17.55 | 17.67 |
-| `stage_4_all_features_plus_venue` | 59 | 18.22 | 21.18 | 17.35 | 17.54 |
+| `stage_1_match_state` | 7 | 16.93 | 17.24 | 16.97 | 16.64 |
+| `stage_2_plus_batters` | 46 | 17.93 | 24.03 | 17.64 | 18.11 |
+| `stage_3_plus_team_opposition` | 53 | 18.29 | 21.72 | 17.57 | 17.70 |
+| `stage_4_all_features_plus_venue` | 56 | 18.28 | 21.38 | 17.38 | 17.73 |
 
 ## Selected Pipeline (Frozen Prior to 2026 Testing)
 
 - **Model family:** `xgboost`
-- **Feature stage:** `stage_1_match_state` (`10` features)
-- **Hyperparameters:** `{"n_estimators": 200, "max_depth": 4, "learning_rate": 0.03, "subsample": 0.9, "colsample_bytree": 0.9}`
-- **2-Fold Mean MAE:** `16.73` runs (`RMSE=22.96`, `R²_rem=0.832`, `R²_total=0.607`)
+- **Feature stage:** `stage_1_match_state` (`7` features)
+- **Hyperparameters:** `{"n_estimators": 100, "max_depth": 4, "learning_rate": 0.06, "subsample": 0.9, "colsample_bytree": 0.9}`
+- **2-Fold Mean MAE:** `16.64` runs (`RMSE=22.86`, `R²_rem=0.834`, `R²_total=0.610`)
 
 ## Chart
 

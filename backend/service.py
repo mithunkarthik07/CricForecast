@@ -140,8 +140,6 @@ class CricForecastService:
             "batter_b": normalise_player(payload.batter_b),
             "runs_b": payload.runs_b,
             "balls_b": payload.balls_b,
-            "last_5_runs": payload.last_5_runs,
-            "last_5_wickets": payload.last_5_wickets,
         }
 
         warnings: list[str] = []

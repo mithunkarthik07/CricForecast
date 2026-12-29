@@ -250,8 +250,8 @@ def build_snapshot_features(
     overs_completed = int(snapshot["overs_completed"])
     current_score = int(snapshot["current_score"])
     wickets_lost = int(snapshot["wickets_lost"])
-    last_5_runs = int(snapshot["last_5_runs"])
-    last_5_wickets = int(snapshot["last_5_wickets"])
+    last_5_runs = int(snapshot.get("last_5_runs") or 0)
+    last_5_wickets = int(snapshot.get("last_5_wickets") or 0)
 
     if overs_completed < 1 or overs_completed > 19:
         raise ValueError(f"overs_completed must be in 1..19, got {overs_completed}")

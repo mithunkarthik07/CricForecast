@@ -13,8 +13,6 @@ export interface PredictionRequest {
   batter_b: string;
   runs_b: number;
   balls_b: number;
-  last_5_runs: number;
-  last_5_wickets: number;
 }
 
 export interface PredictionResponse {
