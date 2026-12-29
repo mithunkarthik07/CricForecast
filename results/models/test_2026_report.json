@@ -1,0 +1,237 @@
+{
+  "evaluation_type": "held_out_2026_single_evaluation",
+  "frozen_config": {
+    "model_family": "xgboost",
+    "stage_name": "stage_1_match_state",
+    "features": [
+      "overs_completed",
+      "current_score",
+      "wickets_lost",
+      "wickets_in_hand",
+      "balls_left",
+      "current_run_rate",
+      "run_rate_projection",
+      "last_5_runs",
+      "last_5_wickets",
+      "recent_run_rate"
+    ],
+    "params": {
+      "n_estimators": 200,
+      "max_depth": 4,
+      "learning_rate": 0.03,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9
+    },
+    "random_seed": 42,
+    "validation_mean_mae": 16.7348
+  },
+  "train_dataset": {
+    "seasons": [
+      "2023",
+      "2024",
+      "2025"
+    ],
+    "matches": 215,
+    "rows": 4067
+  },
+  "test_dataset": {
+    "seasons": [
+      "2026"
+    ],
+    "matches": 71,
+    "rows": 1344
+  },
+  "ml_model": {
+    "row_count": 1344,
+    "match_count": 71,
+    "mae": 18.3327,
+    "rmse": 24.1017,
+    "r2_remaining_runs": 0.8258,
+    "r2_final_score": 0.5525,
+    "mae_by_over": {
+      "1": 29.6642,
+      "2": 29.587,
+      "3": 26.7135,
+      "4": 23.0094,
+      "5": 23.8836,
+      "6": 22.3588,
+      "7": 23.4421,
+      "8": 21.7942,
+      "9": 19.1516,
+      "10": 18.6579,
+      "11": 17.1306,
+      "12": 16.4573,
+      "13": 15.0153,
+      "14": 13.8291,
+      "15": 12.2946,
+      "16": 10.9877,
+      "17": 9.9265,
+      "18": 8.069,
+      "19": 5.5451
+    },
+    "highlight_overs_mae": {
+      "6": 22.3588,
+      "10": 18.6579,
+      "15": 12.2946,
+      "19": 5.5451
+    }
+  },
+  "run_rate_baseline": {
+    "row_count": 1344,
+    "match_count": 71,
+    "mae": 27.4184,
+    "rmse": 40.1299,
+    "r2_remaining_runs": 0.5172,
+    "r2_final_score": -0.2407,
+    "mae_by_over": {
+      "1": 74.8451,
+      "2": 54.8169,
+      "3": 44.9578,
+      "4": 37.8028,
+      "5": 38.5915,
+      "6": 35.0704,
+      "7": 31.2274,
+      "8": 28.3873,
+      "9": 24.8138,
+      "10": 24.0,
+      "11": 21.7875,
+      "12": 20.3756,
+      "13": 18.1842,
+      "14": 16.0885,
+      "15": 13.2958,
+      "16": 11.7958,
+      "17": 10.1252,
+      "18": 8.0524,
+      "19": 5.2794
+    },
+    "highlight_overs_mae": {
+      "6": 35.0704,
+      "10": 24.0,
+      "15": 13.2958,
+      "19": 5.2794
+    }
+  },
+  "mae_improvement_vs_baseline": 9.0857,
+  "error_distribution": {
+    "mean_bias_runs": -0.4785,
+    "median_abs_error": 13.8678,
+    "p75_abs_error": 27.0063,
+    "p90_abs_error": 40.4193,
+    "within_10_runs_pct": 38.62,
+    "within_20_runs_pct": 64.36
+  },
+  "phase_breakdown": {
+    "powerplay_1_6": {
+      "rows": 426,
+      "ml_mae": 25.8694,
+      "baseline_mae": 47.6808
+    },
+    "middle_7_15": {
+      "rows": 639,
+      "ml_mae": 17.5303,
+      "baseline_mae": 22.0178
+    },
+    "death_16_19": {
+      "rows": 279,
+      "ml_mae": 8.6627,
+      "baseline_mae": 8.8492
+    }
+  },
+  "worst_5_misses": [
+    {
+      "match_id": "1529282",
+      "match_date": "2026-04-27",
+      "season": "2026",
+      "batting_team": "Delhi Capitals",
+      "bowling_team": "Royal Challengers Bengaluru",
+      "venue": "Arun Jaitley Stadium",
+      "overs_completed": 1,
+      "current_score": 2,
+      "wickets_lost": 1,
+      "actual_remaining_runs": 73,
+      "actual_final_score": 75,
+      "run_rate_projection": 40.0,
+      "predicted_remaining_runs": 164.50999450683594,
+      "predicted_final_score": 166.51,
+      "signed_error_ml": 91.51,
+      "abs_error_ml": 91.51,
+      "abs_error_baseline": 35.0
+    },
+    {
+      "match_id": "1529272",
+      "match_date": "2026-04-19",
+      "season": "2026",
+      "batting_team": "Punjab Kings",
+      "bowling_team": "Lucknow Super Giants",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, New Chandigarh",
+      "overs_completed": 2,
+      "current_score": 15,
+      "wickets_lost": 1,
+      "actual_remaining_runs": 239,
+      "actual_final_score": 254,
+      "run_rate_projection": 150.0,
+      "predicted_remaining_runs": 151.33999633789062,
+      "predicted_final_score": 166.34,
+      "signed_error_ml": -87.66,
+      "abs_error_ml": 87.66,
+      "abs_error_baseline": 104.0
+    },
+    {
+      "match_id": "1529285",
+      "match_date": "2026-04-30",
+      "season": "2026",
+      "batting_team": "Royal Challengers Bengaluru",
+      "bowling_team": "Gujarat Titans",
+      "venue": "Narendra Modi Stadium, Ahmedabad",
+      "overs_completed": 2,
+      "current_score": 27,
+      "wickets_lost": 0,
+      "actual_remaining_runs": 128,
+      "actual_final_score": 155,
+      "run_rate_projection": 270.0,
+      "predicted_remaining_runs": 212.80999755859375,
+      "predicted_final_score": 239.81,
+      "signed_error_ml": 84.81,
+      "abs_error_ml": 84.81,
+      "abs_error_baseline": 115.0
+    },
+    {
+      "match_id": "1529272",
+      "match_date": "2026-04-19",
+      "season": "2026",
+      "batting_team": "Punjab Kings",
+      "bowling_team": "Lucknow Super Giants",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, New Chandigarh",
+      "overs_completed": 1,
+      "current_score": 7,
+      "wickets_lost": 1,
+      "actual_remaining_runs": 247,
+      "actual_final_score": 254,
+      "run_rate_projection": 140.0,
+      "predicted_remaining_runs": 168.8800048828125,
+      "predicted_final_score": 175.88,
+      "signed_error_ml": -78.12,
+      "abs_error_ml": 78.12,
+      "abs_error_baseline": 114.0
+    },
+    {
+      "match_id": "1529272",
+      "match_date": "2026-04-19",
+      "season": "2026",
+      "batting_team": "Punjab Kings",
+      "bowling_team": "Lucknow Super Giants",
+      "venue": "Maharaja Yadavindra Singh International Cricket Stadium, New Chandigarh",
+      "overs_completed": 3,
+      "current_score": 26,
+      "wickets_lost": 1,
+      "actual_remaining_runs": 228,
+      "actual_final_score": 254,
+      "run_rate_projection": 173.33,
+      "predicted_remaining_runs": 154.5500030517578,
+      "predicted_final_score": 180.55,
+      "signed_error_ml": -73.45,
+      "abs_error_ml": 73.45,
+      "abs_error_baseline": 80.67
+    }
+  ]
+}

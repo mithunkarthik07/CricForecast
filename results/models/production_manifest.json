@@ -1,0 +1,55 @@
+{
+  "model_version": "cricforecast-xgb-v1.0.0",
+  "model_family": "xgboost",
+  "stage_name": "stage_1_match_state",
+  "feature_order": [
+    "overs_completed",
+    "current_score",
+    "wickets_lost",
+    "wickets_in_hand",
+    "balls_left",
+    "current_run_rate",
+    "run_rate_projection",
+    "last_5_runs",
+    "last_5_wickets",
+    "recent_run_rate"
+  ],
+  "feature_count": 10,
+  "hyperparameters": {
+    "n_estimators": 200,
+    "max_depth": 4,
+    "learning_rate": 0.03,
+    "subsample": 0.9,
+    "colsample_bytree": 0.9
+  },
+  "random_seed": 42,
+  "preprocessing_steps": [
+    "imputer",
+    "selector",
+    "model"
+  ],
+  "refit_seasons": [
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+  ],
+  "refit_matches": 286,
+  "refit_rows": 5411,
+  "cutoff_date": "2026-05-31",
+  "historical_lookup_sources": [
+    "data/raw/ipl_json.zip",
+    "data/processed/all_deliveries.csv"
+  ],
+  "dependency_versions": {
+    "python": "3.11.4",
+    "scikit_learn": "1.9.1",
+    "xgboost": "3.2.0",
+    "joblib": "1.6.0",
+    "pandas": "3.1.0",
+    "numpy": "2.4.6"
+  },
+  "evaluation_note": "Held-out 2026 test metrics belong strictly to the locked 2023-2025 model and must never be attributed to this 2023-2026 production refit.",
+  "historical_store_innings": 1217,
+  "historical_store_batters": 743
+}
