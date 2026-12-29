@@ -90,13 +90,25 @@ describe("CricForecast Frontend", () => {
 
     await user.click(screen.getByRole("button", { name: "Predictor" }));
 
-    // Edge case 1: Over 1
+    // Edge case 1: Over 1 (valid realistic over-1 batter balls)
     const oversInput = screen.getByLabelText(/Overs Completed/i);
     await user.clear(oversInput);
     await user.type(oversInput, "1");
     const scoreInput = screen.getByLabelText(/Current Score/i);
     await user.clear(scoreInput);
     await user.type(scoreInput, "8");
+    const runsAInput = screen.getByLabelText("Batter A Runs");
+    await user.clear(runsAInput);
+    await user.type(runsAInput, "5");
+    const ballsAInput = screen.getByLabelText("Batter A Balls");
+    await user.clear(ballsAInput);
+    await user.type(ballsAInput, "4");
+    const runsBInput = screen.getByLabelText("Batter B Runs");
+    await user.clear(runsBInput);
+    await user.type(runsBInput, "3");
+    const ballsBInput = screen.getByLabelText("Batter B Balls");
+    await user.clear(ballsBInput);
+    await user.type(ballsBInput, "2");
     await user.click(screen.getByRole("button", { name: /Predict Final Score/i }));
     await waitFor(() => {
       expect(screen.getByTestId("chart-point-1")).toBeInTheDocument();
@@ -121,7 +133,6 @@ describe("CricForecast Frontend", () => {
       "Royal Challengers Bengaluru"
     );
     await user.selectOptions(screen.getByLabelText("Batter B"), "V Kohli");
-    const ballsAInput = screen.getByLabelText("Batter A Balls");
     await user.clear(ballsAInput);
     await user.type(ballsAInput, "200");
     await user.click(screen.getByRole("button", { name: /Predict Final Score/i }));

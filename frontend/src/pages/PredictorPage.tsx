@@ -13,7 +13,7 @@ import {
   TimelinePoint,
   ValidationErrors,
 } from "../types";
-import { validatePredictionRequest } from "../validation";
+import { maxBallsForOvers, validatePredictionRequest } from "../validation";
 
 const INITIAL_FORM: PredictionRequest = {
   batting_team: "Royal Challengers Bengaluru",
@@ -116,7 +116,26 @@ export function PredictorPage() {
   const updateNumericField = (key: NumericField, raw: string) => {
     const cleaned = raw === "" ? "" : raw.replace(/^0+(?=\d)/, "");
     setNumDrafts((prev) => ({ ...prev, [key]: cleaned }));
-    updateField(key, cleaned === "" ? Number.NaN : Number(cleaned));
+    const parsed = cleaned === "" ? Number.NaN : Number(cleaned);
+    const nextForm = { ...form, [key]: parsed };
+    setForm(nextForm);
+
+    if (key === "overs_completed" || key === "balls_a" || key === "balls_b") {
+      const liveErrors = validatePredictionRequest(nextForm);
+      setErrors((prev) => ({
+        ...prev,
+        overs_completed: liveErrors.overs_completed,
+        balls_a: liveErrors.balls_a,
+        balls_b: liveErrors.balls_b,
+      }));
+    } else {
+      setErrors((prev) => {
+        if (!prev[key]) return prev;
+        const copy = { ...prev };
+        delete copy[key];
+        return copy;
+      });
+    }
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -171,6 +190,8 @@ export function PredictorPage() {
 
   const batIdentity = getTeamIdentity(form.batting_team);
   const bowlIdentity = getTeamIdentity(form.bowling_team);
+  const maxBatterBalls = maxBallsForOvers(form.overs_completed);
+  const errorMessages = Object.values(errors).filter(Boolean);
 
   return (
     <section className="page-section" aria-labelledby="predictor-heading">
@@ -381,7 +402,7 @@ export function PredictorPage() {
                     type="number"
                     inputMode="numeric"
                     min={0}
-                    max={120}
+                    max={maxBatterBalls}
                     value={numDrafts.balls_a}
                     onChange={(e) => updateNumericField("balls_a", e.target.value)}
                   />
@@ -433,7 +454,7 @@ export function PredictorPage() {
                     type="number"
                     inputMode="numeric"
                     min={0}
-                    max={120}
+                    max={maxBatterBalls}
                     value={numDrafts.balls_b}
                     onChange={(e) => updateNumericField("balls_b", e.target.value)}
                   />
@@ -456,6 +477,12 @@ export function PredictorPage() {
         </form>
 
         <div className="results-column">
+          {errorMessages.length > 0 && (
+            <div className="alert alert-error" role="alert">
+              Fix the highlighted match input error(s) before predicting ({errorMessages.length}).
+            </div>
+          )}
+
           {apiError && (
             <div className="alert alert-error" role="alert">
               {apiError}

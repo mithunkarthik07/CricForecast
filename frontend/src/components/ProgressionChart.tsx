@@ -127,6 +127,26 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
                 className="marker-rr"
               />
               <circle cx={cx} cy={cyMl} r={isFocused ? 7 : 5} className="marker-ml" />
+              {points.length === 1 && (
+                <>
+                  <text
+                    x={cx + 10}
+                    y={cyMl + 4}
+                    className="chart-axis-text"
+                    style={{ fill: "#C5FF35", fontWeight: 700 }}
+                  >
+                    ML {Math.round(p.predicted_final_score)}
+                  </text>
+                  <text
+                    x={cx + 10}
+                    y={cyRr + 4}
+                    className="chart-axis-text"
+                    style={{ fill: "#A78BFA", fontWeight: 600 }}
+                  >
+                    CRR {Math.round(p.run_rate_projection)}
+                  </text>
+                </>
+              )}
               <title>{`Over ${p.overs_completed}: ML ${Math.round(p.predicted_final_score)} vs CRR ${Math.round(p.run_rate_projection)}`}</title>
             </g>
           );
@@ -144,6 +164,11 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
           <span className="text-lavender">
             CRR: {Math.round(activePoint.run_rate_projection)}
           </span>
+          {points.length === 1 && (
+            <span className="muted">
+              · Predict one more over to connect the trend line
+            </span>
+          )}
         </div>
       )}
     </div>
