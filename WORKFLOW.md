@@ -202,13 +202,13 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 
 ### Mithun
 
-- [ ] **5.8** Map the steps from choosing a match to entering the 14 fields, viewing the prediction and updating the next over.
-- [ ] **5.9** Share desktop and mobile mockups with Vignesh. Specify the layout, typography, colours and chart labels. Distinguish the ML prediction from the run-rate projection even without colour.
-- [ ] **5.10** Define validation messages, loading states, missing-player behaviour and API errors. Walk through a sample prediction with Vignesh before implementation.
-- [ ] **5.11** Implement `GET /health`, `GET /options` for teams, venues and players, and `POST /predict` for the 14 inputs.
-- [ ] **5.12** Reject identical teams, duplicate known batters, invalid overs, finished innings, negative values and recent totals exceeding the innings totals. Return clear field-level errors.
-- [ ] **5.13** Return `predicted_remaining_runs`, `predicted_final_score`, `run_rate_projection`, `model_version` and any fallback warnings. Return a clear service error if the model is missing.
-- [ ] **5.14** Expose versioned aggregate statistics and evaluation reports through read-only endpoints. Label validation and held-out results clearly. Provide sample responses to Vignesh.
+- [x] **5.8** Map the steps from choosing a match to entering the 14 fields, viewing the prediction and updating the next over.
+- [x] **5.9** Share desktop and mobile mockups with Vignesh. Specify the layout, typography, colours and chart labels. Distinguish the ML prediction from the run-rate projection even without colour.
+- [x] **5.10** Define validation messages, loading states, missing-player behaviour and API errors. Walk through a sample prediction with Vignesh before implementation.
+- [x] **5.11** Implement `GET /health`, `GET /options` for teams, venues and players, and `POST /predict` for the 14 inputs.
+- [x] **5.12** Reject identical teams, duplicate known batters, invalid overs, finished innings, negative values and recent totals exceeding the innings totals. Return clear field-level errors.
+- [x] **5.13** Return `predicted_remaining_runs`, `predicted_final_score`, `run_rate_projection`, `model_version` and any fallback warnings. Return a clear service error if the model is missing.
+- [x] **5.14** Expose versioned aggregate statistics and evaluation reports through read-only endpoints. Label validation and held-out results clearly. Provide sample responses to Vignesh.
 - [ ] **5.15** Extend the existing Tests job with the React build once the lockfile is available. Keep exactly three required checks. Test the complete form-to-API prediction against an offline example with Vignesh.
 - [ ] **5.16** Review the working interface on desktop and mobile. Share any usability issues with Vignesh for fixes.
 
