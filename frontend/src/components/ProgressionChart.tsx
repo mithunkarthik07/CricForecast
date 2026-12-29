@@ -14,8 +14,9 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
       <div className="empty-state-chart" role="status" data-testid="timeline-empty">
         <LineChart size={22} className="empty-chart-icon" aria-hidden="true" />
         <p>
-          No over predictions recorded for this match yet. Submit an over above to start plotting the
-          in-match forecast progression.
+          No over predictions recorded for this match yet. Click <strong>Predict Final Score</strong>{" "}
+          to plot your first over, then update <strong>Overs Completed</strong> &amp;{" "}
+          <strong>Current Score</strong> for a later over to draw the progression line.
         </p>
       </div>
     );
@@ -103,6 +104,44 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
             Ov {ov}
           </text>
         ))}
+
+        {points.length === 1 && (() => {
+          const only = points[0];
+          const cx = xForOver(only.overs_completed);
+          const cyMl = yForScore(only.predicted_final_score);
+          const cyRr = yForScore(only.run_rate_projection);
+          return (
+            <g aria-hidden="true">
+              <line
+                x1={padLeft}
+                y1={cyMl}
+                x2={cx}
+                y2={cyMl}
+                stroke="#C5FF35"
+                strokeOpacity={0.45}
+                strokeDasharray="4 4"
+              />
+              <line
+                x1={cx}
+                y1={cyMl}
+                x2={cx}
+                y2={height - padBottom}
+                stroke="#C5FF35"
+                strokeOpacity={0.35}
+                strokeDasharray="4 4"
+              />
+              <line
+                x1={padLeft}
+                y1={cyRr}
+                x2={cx}
+                y2={cyRr}
+                stroke="#A78BFA"
+                strokeOpacity={0.4}
+                strokeDasharray="4 4"
+              />
+            </g>
+          );
+        })()}
 
         {points.length > 1 && <path d={rrPath} className="line-rr" fill="none" />}
         {points.length > 1 && <path d={mlPath} className="line-ml animated-curve-path" fill="none" />}

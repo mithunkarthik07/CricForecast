@@ -220,7 +220,7 @@ export default function ParticleTransition() {
       const scaleX = w * 0.68;
       const scaleY = h * 0.72;
 
-      // Subtle coordinate grid fades in during stage 2
+      // Subtle coordinate grid + converged lines fade in during stage 2
       if (p > 0.55) {
         const gridAlpha = clamp01((p - 0.55) / 0.35) * 0.45;
         ctx.strokeStyle = `rgba(36, 48, 68, ${gridAlpha})`;
@@ -241,6 +241,40 @@ export default function ParticleTransition() {
         ctx.lineTo(w * 0.9, actualY);
         ctx.stroke();
         ctx.setLineDash([]);
+
+        if (p > 0.7) {
+          const lineAlpha = clamp01((p - 0.7) / 0.25) * 0.85;
+          const mapReplayX = (idx: number) =>
+            cx + (-0.58 + (idx / Math.max(1, replay.length - 1)) * 1.16) * scaleX;
+          const mapReplayY = (val: number) =>
+            cy + (0.28 - ((val - 165) / 65) * 0.55) * scaleY;
+
+          // Baseline curve
+          ctx.strokeStyle = `rgba(167, 139, 250, ${lineAlpha * 0.8})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          replay.forEach((pt, idx) => {
+            const x = mapReplayX(idx);
+            const y = mapReplayY(pt.baseline);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // ML curve
+          ctx.strokeStyle = `rgba(197, 255, 53, ${lineAlpha})`;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          replay.forEach((pt, idx) => {
+            const x = mapReplayX(idx);
+            const y = mapReplayY(pt.ml);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
       }
 
       for (let i = 0; i < particles.length; i++) {
