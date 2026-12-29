@@ -168,10 +168,10 @@ def test_reproduce_selected_model_sample_over_prediction() -> None:
     y_train = train_df["remaining_runs"].astype(float)
 
     model_a = build_estimator_pipeline(
-        selected["model_family"], selected["hyperparameters"], random_seed=RANDOM_SEED
+        selected["model_family"], selected["params"], random_seed=RANDOM_SEED
     )
     model_b = build_estimator_pipeline(
-        selected["model_family"], selected["hyperparameters"], random_seed=RANDOM_SEED
+        selected["model_family"], selected["params"], random_seed=RANDOM_SEED
     )
     model_a.fit(x_train, y_train)
     model_b.fit(x_train, y_train)
