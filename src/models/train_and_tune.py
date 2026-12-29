@@ -23,9 +23,10 @@ import numpy as np
 import pandas as pd
 import sklearn
 import xgboost as xgb
+from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.feature_selection import VarianceThreshold
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.pipeline import Pipeline
@@ -103,19 +104,30 @@ INTERACTION_FEATURES: tuple[str, ...] = tuple(
     col for col in FEATURE_COLUMNS if col.startswith("inter_")
 )
 
+CURATED_DOMAIN_FEATURES: tuple[str, ...] = MATCH_STATE_FEATURES + (
+    "pair_balls",
+    "pair_runs",
+    "team_rem_runs_avg",
+    "team_rem_wickets_avg",
+    "venue_cond_rem_runs",
+    "inter_depth_x_wickets_rem",
+    "inter_crr_x_hist_accel",
+)
+
 FEATURE_STAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("stage_1_match_state", MATCH_STATE_FEATURES),
-    ("stage_2_plus_batters_and_settled", MATCH_STATE_FEATURES + BATTER_FEATURES),
+    ("stage_2_curated_domain", CURATED_DOMAIN_FEATURES),
+    ("stage_3_plus_batters_and_settled", MATCH_STATE_FEATURES + BATTER_FEATURES),
     (
-        "stage_3_plus_partnership_team_opp",
+        "stage_4_plus_partnership_team_opp",
         MATCH_STATE_FEATURES + BATTER_FEATURES + PARTNERSHIP_AND_TEAM_FEATURES,
     ),
     (
-        "stage_4_plus_enhanced_venue",
+        "stage_5_plus_enhanced_venue",
         MATCH_STATE_FEATURES + BATTER_FEATURES + PARTNERSHIP_AND_TEAM_FEATURES + VENUE_FEATURES,
     ),
     (
-        "stage_5_plus_interactions",
+        "stage_6_plus_interactions",
         MATCH_STATE_FEATURES
         + BATTER_FEATURES
         + PARTNERSHIP_AND_TEAM_FEATURES
@@ -137,6 +149,29 @@ DEFAULT_PARAM_GRIDS: dict[str, list[dict[str, Any]]] = {
     "xgboost": [
         {"n_estimators": n, "max_depth": d, "learning_rate": lr, "subsample": 0.9, "colsample_bytree": 0.9}
         for d, lr, n in itertools.product((3, 4, 6), (0.03, 0.06, 0.10), (100, 200, 350))
+    ]
+    + [
+        {
+            "architecture": "hybrid_ridge_xgb",
+            "ridge_alpha": alpha,
+            "n_estimators": n,
+            "max_depth": d,
+            "learning_rate": lr,
+            "subsample": 0.8,
+            "colsample_bytree": 0.8,
+            "min_child_weight": 15,
+            "reg_lambda": 10.0,
+        }
+        for alpha, d, lr, n in (
+            (20.0, 3, 0.03, 150),
+            (20.0, 3, 0.05, 100),
+            (50.0, 3, 0.03, 150),
+            (50.0, 3, 0.05, 100),
+            (20.0, 2, 0.05, 150),
+            (50.0, 2, 0.05, 150),
+            (100.0, 3, 0.03, 150),
+            (100.0, 3, 0.05, 100),
+        )
     ],
 }
 
@@ -152,6 +187,70 @@ def load_development_data(csv_path: Path = DEFAULT_DEV_CSV) -> pd.DataFrame:
     if "2026" in seasons or not seasons.issubset(ALLOWED_DEV_SEASONS):
         raise ValueError(f"Invalid seasons in development dataset: {sorted(seasons)}")
     return df
+
+
+class HybridRidgeXGBRegressor(BaseEstimator, RegressorMixin):
+    """Smooth Ridge baseline on remaining run-rate paired with an XGBoost residual booster."""
+
+    def __init__(
+        self,
+        *,
+        ridge_alpha: float = 20.0,
+        n_estimators: int = 150,
+        max_depth: int = 3,
+        learning_rate: float = 0.03,
+        subsample: float = 0.8,
+        colsample_bytree: float = 0.8,
+        min_child_weight: int = 15,
+        reg_lambda: float = 10.0,
+        balls_left_idx: int = 4,
+        random_seed: int = RANDOM_SEED,
+    ) -> None:
+        self.ridge_alpha = ridge_alpha
+        self.n_estimators = n_estimators
+        self.max_depth = max_depth
+        self.learning_rate = learning_rate
+        self.subsample = subsample
+        self.colsample_bytree = colsample_bytree
+        self.min_child_weight = min_child_weight
+        self.reg_lambda = reg_lambda
+        self.balls_left_idx = balls_left_idx
+        self.random_seed = random_seed
+
+    def fit(self, X: Any, y: Any) -> HybridRidgeXGBRegressor:
+        """Fit linear remaining-run-rate Ridge baseline, then boost residuals with XGBoost."""
+        x_arr = np.asarray(X, dtype=float)
+        y_arr = np.asarray(y, dtype=float)
+        ov_rem = np.maximum(x_arr[:, self.balls_left_idx] / 6.0, 1.0 / 6.0)
+
+        self.linear_pipeline_ = Pipeline([
+            ("scaler", StandardScaler()),
+            ("ridge", Ridge(alpha=self.ridge_alpha)),
+        ])
+        self.linear_pipeline_.fit(x_arr, y_arr / ov_rem)
+        base_pred = np.maximum(0.0, self.linear_pipeline_.predict(x_arr) * ov_rem)
+
+        self.xgb_model_ = xgb.XGBRegressor(
+            random_state=self.random_seed,
+            n_jobs=-1,
+            objective="reg:squarederror",
+            n_estimators=self.n_estimators,
+            max_depth=self.max_depth,
+            learning_rate=self.learning_rate,
+            subsample=self.subsample,
+            colsample_bytree=self.colsample_bytree,
+            min_child_weight=self.min_child_weight,
+            reg_lambda=self.reg_lambda,
+        )
+        self.xgb_model_.fit(x_arr, y_arr - base_pred)
+        return self
+
+    def predict(self, X: Any) -> np.ndarray:
+        """Predict clamped remaining runs from Ridge linear projection plus XGBoost residual."""
+        x_arr = np.asarray(X, dtype=float)
+        ov_rem = np.maximum(x_arr[:, self.balls_left_idx] / 6.0, 1.0 / 6.0)
+        base_pred = np.maximum(0.0, self.linear_pipeline_.predict(x_arr) * ov_rem)
+        return np.maximum(0.0, base_pred + self.xgb_model_.predict(x_arr))
 
 
 def build_estimator_pipeline(
@@ -182,6 +281,12 @@ def build_estimator_pipeline(
             ("model", RandomForestRegressor(random_state=random_seed, n_jobs=-1, **params)),
         ])
     if model_family == "xgboost":
+        if params.get("architecture") == "hybrid_ridge_xgb":
+            xgb_params = {k: v for k, v in params.items() if k != "architecture"}
+            return Pipeline([
+                ("imputer", SimpleImputer(strategy="median")),
+                ("model", HybridRidgeXGBRegressor(random_seed=random_seed, **xgb_params)),
+            ])
         return Pipeline([
             *common_steps,
             (

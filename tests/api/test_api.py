@@ -159,7 +159,7 @@ def test_analytics_and_evaluation_endpoints_expose_versioned_reports() -> None:
     evaluation = client.get("/evaluation")
     assert evaluation.status_code == 200
     e_data = evaluation.json()
-    assert e_data["model_version"] == "cricforecast-xgb-v1.2.0"
+    assert e_data["model_version"] == "cricforecast-xgb-v1.3.0"
     assert "Validation" in e_data["validation"]["label"]
     assert "Held-Out 2026" in e_data["held_out_test_2026"]["label"]
     assert "No Held-Out Scores Attributed" in e_data["production_refit"]["label"]

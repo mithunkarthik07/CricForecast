@@ -23,7 +23,7 @@ describe("CricForecast Frontend", () => {
     expect(
       screen.getByRole("heading", { name: /Locked 2026 Held-Out Test Results/i })
     ).toBeInTheDocument();
-    expect(screen.getByText(/18\.45 runs/i)).toBeInTheDocument();
+    expect(screen.getByText(/18\.15 runs/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "About" }));
     expect(screen.getByRole("heading", { name: /About CricForecast/i })).toBeInTheDocument();
