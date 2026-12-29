@@ -94,6 +94,7 @@ class PredictResponse(BaseModel):
     difference_vs_run_rate: float
     model_version: str
     warnings: list[str] = Field(default_factory=list)
+    fallback_warnings: list[str] = Field(default_factory=list)
 
 
 class HealthResponse(BaseModel):

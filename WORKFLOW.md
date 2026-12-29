@@ -209,8 +209,8 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 - [x] **5.12** Reject identical teams, duplicate known batters, invalid overs, finished innings, negative values and recent totals exceeding the innings totals. Return clear field-level errors.
 - [x] **5.13** Return `predicted_remaining_runs`, `predicted_final_score`, `run_rate_projection`, `model_version` and any fallback warnings. Return a clear service error if the model is missing.
 - [x] **5.14** Expose versioned aggregate statistics and evaluation reports through read-only endpoints. Label validation and held-out results clearly. Provide sample responses to Vignesh.
-- [ ] **5.15** Extend the existing Tests job with the React build once the lockfile is available. Keep exactly three required checks. Test the complete form-to-API prediction against an offline example with Vignesh.
-- [ ] **5.16** Review the working interface on desktop and mobile. Share any usability issues with Vignesh for fixes.
+- [x] **5.15** Extend the existing Tests job with the React build once the lockfile is available. Keep exactly three required checks. Test the complete form-to-API prediction against an offline example with Vignesh.
+- [x] **5.16** Review the working interface on desktop and mobile. Share any usability issues with Vignesh for fixes.
 
 **Phase complete when** the website and offline pipeline produce the same forecast for identical inputs. Mithun reviews desktop and mobile usability with Vignesh.
 

@@ -183,6 +183,7 @@ class CricForecastService:
             difference_vs_run_rate=diff,
             model_version=result["model_version"],
             warnings=warnings,
+            fallback_warnings=warnings,
         )
 
     def _read_json_if_exists(self, path: Path) -> dict[str, Any]:
