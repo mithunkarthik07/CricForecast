@@ -173,7 +173,7 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 
 - [x] **4.1** Reproduce selected features from raw matches and check the historical cutoffs.
 - [x] **4.2** Verify that the training and prediction inputs share names, units, order and fallback behaviour.
-- [ ] **4.3** Independently reproduce the selected model’s prediction for a sample over.
+- [x] **4.3** Independently reproduce the selected model’s prediction for a sample over.
 
 ### Mithun
 
