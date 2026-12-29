@@ -1,7 +1,11 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import { RotateCcw, Search, Zap } from "lucide-react";
 import { fetchOptions, requestPrediction } from "../api/client";
+import { MatchScoreboard } from "../components/MatchScoreboard";
+import { PredictionResult } from "../components/PredictionResult";
 import { ProgressionChart } from "../components/ProgressionChart";
 import { DEFAULT_OPTIONS, UNKNOWN_BATTER_LABEL } from "../data/mockData";
+import { getTeamIdentity } from "../data/teams";
 import {
   OptionsResponse,
   PredictionRequest,
@@ -26,9 +30,16 @@ const INITIAL_FORM: PredictionRequest = {
   balls_b: 12,
 };
 
+function formatStrikeRate(runs: number, balls: number): string {
+  if (!Number.isFinite(balls) || balls <= 0) return "0.0 (New)";
+  return ((runs / balls) * 100).toFixed(1);
+}
+
 export function PredictorPage() {
   const [options, setOptions] = useState<OptionsResponse>(DEFAULT_OPTIONS);
   const [form, setForm] = useState<PredictionRequest>(INITIAL_FORM);
+  const [lastSubmitted, setLastSubmitted] = useState<PredictionRequest | null>(null);
+  const [playerSearch, setPlayerSearch] = useState("");
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -44,6 +55,18 @@ export function PredictorPage() {
       active = false;
     };
   }, []);
+
+  const filteredPlayers = useMemo(() => {
+    const q = playerSearch.trim().toLowerCase();
+    const base = q
+      ? options.players.filter((p) => p.toLowerCase().includes(q))
+      : options.players;
+    // Always preserve selected players so native <select> value stays bound cleanly
+    const required = new Set<string>();
+    if (form.batter_a && form.batter_a !== UNKNOWN_BATTER_LABEL) required.add(form.batter_a);
+    if (form.batter_b && form.batter_b !== UNKNOWN_BATTER_LABEL) required.add(form.batter_b);
+    return Array.from(new Set([...Array.from(required), ...base]));
+  }, [options.players, playerSearch, form.batter_a, form.batter_b]);
 
   const updateField = <K extends keyof PredictionRequest>(key: K, value: PredictionRequest[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -69,6 +92,7 @@ export function PredictorPage() {
     try {
       const response = await requestPrediction(form);
       setResult(response);
+      setLastSubmitted(form);
       setTimeline((prev) => {
         const filtered = prev.filter((pt) => pt.overs_completed !== form.overs_completed);
         return [
@@ -91,35 +115,54 @@ export function PredictorPage() {
 
   const handleReset = () => {
     setForm(INITIAL_FORM);
+    setLastSubmitted(null);
+    setPlayerSearch("");
     setErrors({});
     setApiError(null);
     setResult(null);
     setTimeline([]);
   };
 
-  const diff = result ? result.predicted_final_score - result.run_rate_projection : 0;
+  const isStale = Boolean(
+    result && lastSubmitted && JSON.stringify(form) !== JSON.stringify(lastSubmitted)
+  );
+
+  const batIdentity = getTeamIdentity(form.batting_team);
+  const bowlIdentity = getTeamIdentity(form.bowling_team);
 
   return (
     <section className="page-section" aria-labelledby="predictor-heading">
       <div className="section-header">
         <div>
+          <span className="eyebrow">Match Broadcast Console</span>
           <h1 id="predictor-heading">First-Innings Score Predictor</h1>
           <p className="muted">
             Enter the 12 match-state fields at the end of any completed over (1–19).
           </p>
         </div>
-        <button type="button" className="btn-secondary" onClick={handleReset}>
-          Reset Match
+
+        <button type="button" className="btn-secondary btn-reset" onClick={handleReset}>
+          <RotateCcw size={15} aria-hidden="true" />
+          <span>Reset Match</span>
         </button>
       </div>
 
+      <MatchScoreboard form={form} />
+
       <div className="predictor-layout">
-        <form className="card form-card" onSubmit={handleSubmit} noValidate>
+        <form className="panel-surface form-card" onSubmit={handleSubmit} noValidate>
           <fieldset className="form-group">
-            <legend>1. Fixture &amp; Venue</legend>
+            <legend>A. Fixture &amp; Venue</legend>
             <div className="field-grid">
               <div className="field">
-                <label htmlFor="batting_team">Batting Team</label>
+                <label htmlFor="batting_team">
+                  <span
+                    className="label-dot"
+                    style={{ backgroundColor: batIdentity.color }}
+                    aria-hidden="true"
+                  />
+                  Batting Team
+                </label>
                 <select
                   id="batting_team"
                   value={form.batting_team}
@@ -135,7 +178,14 @@ export function PredictorPage() {
               </div>
 
               <div className="field">
-                <label htmlFor="bowling_team">Bowling Team</label>
+                <label htmlFor="bowling_team">
+                  <span
+                    className="label-dot"
+                    style={{ backgroundColor: bowlIdentity.color }}
+                    aria-hidden="true"
+                  />
+                  Bowling Team
+                </label>
                 <select
                   id="bowling_team"
                   value={form.bowling_team}
@@ -169,13 +219,14 @@ export function PredictorPage() {
           </fieldset>
 
           <fieldset className="form-group">
-            <legend>2. Match State</legend>
+            <legend>B. Match Situation</legend>
             <div className="field-grid three-col">
               <div className="field">
                 <label htmlFor="overs_completed">Overs Completed (1–19)</label>
                 <input
                   id="overs_completed"
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   max={19}
                   value={form.overs_completed}
@@ -191,6 +242,7 @@ export function PredictorPage() {
                 <input
                   id="current_score"
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   value={form.current_score}
                   onChange={(e) => updateField("current_score", Number(e.target.value))}
@@ -205,6 +257,7 @@ export function PredictorPage() {
                 <input
                   id="wickets_lost"
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   max={9}
                   value={form.wickets_lost}
@@ -216,91 +269,125 @@ export function PredictorPage() {
           </fieldset>
 
           <fieldset className="form-group">
-            <legend>3. Active Batters</legend>
-            <div className="field-grid three-col">
-              <div className="field">
-                <label htmlFor="batter_a">Batter A</label>
-                <select
-                  id="batter_a"
-                  value={form.batter_a}
-                  onChange={(e) => updateField("batter_a", e.target.value)}
-                >
-                  <option value={UNKNOWN_BATTER_LABEL}>Unknown (Incoming / New Batter)</option>
-                  {options.players.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-                {errors.batter_a && <span className="field-error">{errors.batter_a}</span>}
-              </div>
-              <div className="field">
-                <label htmlFor="runs_a">Batter A Runs</label>
-                <input
-                  id="runs_a"
-                  type="number"
-                  min={0}
-                  value={form.runs_a}
-                  onChange={(e) => updateField("runs_a", Number(e.target.value))}
-                />
-                {errors.runs_a && <span className="field-error">{errors.runs_a}</span>}
-              </div>
-              <div className="field">
-                <label htmlFor="balls_a">Batter A Balls</label>
-                <input
-                  id="balls_a"
-                  type="number"
-                  min={0}
-                  value={form.balls_a}
-                  onChange={(e) => updateField("balls_a", Number(e.target.value))}
-                />
-                {errors.balls_a && <span className="field-error">{errors.balls_a}</span>}
-              </div>
+            <legend>C. Active Batters</legend>
+            <div className="player-search-bar">
+              <Search size={14} className="search-bar-icon" aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Filter batter dropdown options"
+                placeholder="Quick-filter batter options (e.g. Kohli, Gill)..."
+                value={playerSearch}
+                onChange={(e) => setPlayerSearch(e.target.value)}
+              />
+            </div>
 
-              <div className="field">
-                <label htmlFor="batter_b">Batter B</label>
-                <select
-                  id="batter_b"
-                  value={form.batter_b}
-                  onChange={(e) => updateField("batter_b", e.target.value)}
-                >
-                  <option value={UNKNOWN_BATTER_LABEL}>Unknown (Incoming / New Batter)</option>
-                  {options.players.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-                {errors.batter_b && <span className="field-error">{errors.batter_b}</span>}
+            <div className="batter-block">
+              <div className="field-grid three-col">
+                <div className="field">
+                  <label htmlFor="batter_a">Batter A</label>
+                  <select
+                    id="batter_a"
+                    value={form.batter_a}
+                    onChange={(e) => updateField("batter_a", e.target.value)}
+                  >
+                    <option value={UNKNOWN_BATTER_LABEL}>Unknown (Incoming / New Batter)</option>
+                    {filteredPlayers.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.batter_a && <span className="field-error">{errors.batter_a}</span>}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="runs_a">Batter A Runs</label>
+                  <input
+                    id="runs_a"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={form.runs_a}
+                    onChange={(e) => updateField("runs_a", Number(e.target.value))}
+                  />
+                  {errors.runs_a && <span className="field-error">{errors.runs_a}</span>}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="balls_a">Batter A Balls</label>
+                  <input
+                    id="balls_a"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={form.balls_a}
+                    onChange={(e) => updateField("balls_a", Number(e.target.value))}
+                  />
+                  {errors.balls_a && <span className="field-error">{errors.balls_a}</span>}
+                </div>
               </div>
-              <div className="field">
-                <label htmlFor="runs_b">Batter B Runs</label>
-                <input
-                  id="runs_b"
-                  type="number"
-                  min={0}
-                  value={form.runs_b}
-                  onChange={(e) => updateField("runs_b", Number(e.target.value))}
-                />
-                {errors.runs_b && <span className="field-error">{errors.runs_b}</span>}
+              <div className="batter-sr-meta tabular-nums">
+                <span>Read-only Strike Rate:</span>
+                <strong>{formatStrikeRate(form.runs_a, form.balls_a)}</strong>
               </div>
-              <div className="field">
-                <label htmlFor="balls_b">Batter B Balls</label>
-                <input
-                  id="balls_b"
-                  type="number"
-                  min={0}
-                  value={form.balls_b}
-                  onChange={(e) => updateField("balls_b", Number(e.target.value))}
-                />
-                {errors.balls_b && <span className="field-error">{errors.balls_b}</span>}
+            </div>
+
+            <div className="batter-block">
+              <div className="field-grid three-col">
+                <div className="field">
+                  <label htmlFor="batter_b">Batter B</label>
+                  <select
+                    id="batter_b"
+                    value={form.batter_b}
+                    onChange={(e) => updateField("batter_b", e.target.value)}
+                  >
+                    <option value={UNKNOWN_BATTER_LABEL}>Unknown (Incoming / New Batter)</option>
+                    {filteredPlayers.map((p) => (
+                      <option key={p} value={p}>
+                        {p}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.batter_b && <span className="field-error">{errors.batter_b}</span>}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="runs_b">Batter B Runs</label>
+                  <input
+                    id="runs_b"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={form.runs_b}
+                    onChange={(e) => updateField("runs_b", Number(e.target.value))}
+                  />
+                  {errors.runs_b && <span className="field-error">{errors.runs_b}</span>}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="balls_b">Batter B Balls</label>
+                  <input
+                    id="balls_b"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={form.balls_b}
+                    onChange={(e) => updateField("balls_b", Number(e.target.value))}
+                  />
+                  {errors.balls_b && <span className="field-error">{errors.balls_b}</span>}
+                </div>
+              </div>
+              <div className="batter-sr-meta tabular-nums">
+                <span>Read-only Strike Rate:</span>
+                <strong>{formatStrikeRate(form.runs_b, form.balls_b)}</strong>
               </div>
             </div>
           </fieldset>
 
           <div className="form-actions">
-            <button type="submit" className="btn-primary" disabled={loading}>
-              {loading ? "Predicting..." : "Predict Final Score"}
+            <button type="submit" className="btn-primary btn-predict-submit" disabled={loading}>
+              <Zap size={16} aria-hidden="true" />
+              <span>{loading ? "Predicting..." : "Predict Final Score"}</span>
             </button>
           </div>
         </form>
@@ -312,69 +399,17 @@ export function PredictorPage() {
             </div>
           )}
 
-          {!result && !loading && (
-            <div className="card empty-state" data-testid="prediction-empty">
-              Submit the match state to compare the ML forecast against the Run-Rate projection.
-            </div>
-          )}
+          <PredictionResult result={result} loading={loading} isStale={isStale} />
 
-          {loading && (
-            <div className="card empty-state" role="status">
-              Calculating first-innings projection...
-            </div>
-          )}
-
-          {result && !loading && (
-            <div className="card results-card" data-testid="prediction-results">
-              <div className="results-header">
-                <h2>Forecast Output</h2>
-                <span className="badge">
-                  {result.source === "api" ? "Live FastAPI" : "Mock Mode"} · {result.model_version}
-                </span>
+          <div className="panel-surface progression-panel">
+            <div className="panel-heading-row">
+              <div>
+                <h2>In-Match Forecast Progression</h2>
+                <p className="muted">
+                  Plots only overs recorded during this match session. Reset Match clears the chart.
+                </p>
               </div>
-
-              <div className="kpi-grid two-col">
-                <div className="kpi-card highlight">
-                  <span className="kpi-label">ML Predicted Total</span>
-                  <strong className="kpi-value" data-testid="predicted-total">
-                    {Math.round(result.predicted_final_score)}
-                  </strong>
-                </div>
-                <div className="kpi-card">
-                  <span className="kpi-label">Predicted Remaining Runs</span>
-                  <strong className="kpi-value" data-testid="predicted-remaining">
-                    +{Math.round(result.predicted_remaining_runs)}
-                  </strong>
-                </div>
-                <div className="kpi-card">
-                  <span className="kpi-label">Run-Rate Projection (CRR × 20)</span>
-                  <strong className="kpi-value" data-testid="run-rate-projection">
-                    {Math.round(result.run_rate_projection)}
-                  </strong>
-                </div>
-                <div className="kpi-card">
-                  <span className="kpi-label">ML vs Run-Rate Difference</span>
-                  <strong className="kpi-value" data-testid="projection-diff">
-                    {diff >= 0 ? `▲ +${diff.toFixed(1)}` : `▼ ${diff.toFixed(1)}`}
-                  </strong>
-                </div>
-              </div>
-
-              {result.fallback_warnings.length > 0 && (
-                <ul className="warning-list" aria-label="Fallback notices">
-                  {result.fallback_warnings.map((w) => (
-                    <li key={w}>{w}</li>
-                  ))}
-                </ul>
-              )}
             </div>
-          )}
-
-          <div className="card">
-            <h2>In-Match Forecast Progression</h2>
-            <p className="muted">
-              Plots only overs recorded during this match session. Reset Match clears the chart.
-            </p>
             <ProgressionChart points={timeline} />
           </div>
         </div>
