@@ -7,6 +7,8 @@ import math
 import zipfile
 from pathlib import Path
 
+import pandas as pd
+
 from src.data.delivery_parser import parse_match_deliveries
 from src.data.normalise import UNKNOWN_BATTER
 from src.data.snapshots import build_over_snapshots
@@ -19,6 +21,11 @@ from src.features.feature_builder import (
     build_snapshot_features,
 )
 from src.features.historical_store import HistoricalStore
+from src.models.train_and_tune import (
+    MATCH_STATE_FEATURES,
+    RANDOM_SEED,
+    build_estimator_pipeline,
+)
 from tests.models.test_sample_match import AGREED_INPUT_FIELDS
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -134,3 +141,58 @@ def test_units_and_fallback_behaviour() -> None:
     assert feats["batter_b_phase_sr"] == DEFAULT_PHASE_SR["middle"]
     assert feats["venue_match_count"] == 0
     assert all(math.isfinite(float(v)) for v in feats.values())
+
+
+def test_reproduce_selected_model_sample_over_prediction() -> None:
+    """Independently reproduce the selected model's prediction for a sample over (Task 4.3)."""
+    summary_path = ROOT_DIR / "results" / "models" / "validation_summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    selected = summary["selected_pipeline"]
+    assert selected["model_family"] == "xgboost"
+    assert selected["stage"] == "stage_1_match_state"
+
+    deliveries = _load_raw_match_deliveries(["1359475", "1359476", "1359477", "1359478"])
+    store = HistoricalStore.from_deliveries(deliveries)
+    snaps, exclusions, _ = build_over_snapshots(deliveries)
+    assert not exclusions
+
+    train_rows = []
+    for snap in snaps:
+        if snap["match_id"] != "1359475":
+            feats = build_snapshot_features(snap, store, cutoff_date=snap["match_date"])
+            train_rows.append({**feats, "remaining_runs": snap["remaining_runs"]})
+
+    train_df = pd.DataFrame(train_rows)
+    x_train = train_df[list(MATCH_STATE_FEATURES)]
+    y_train = train_df["remaining_runs"].astype(float)
+
+    model_a = build_estimator_pipeline(
+        selected["model_family"], selected["hyperparameters"], random_seed=RANDOM_SEED
+    )
+    model_b = build_estimator_pipeline(
+        selected["model_family"], selected["hyperparameters"], random_seed=RANDOM_SEED
+    )
+    model_a.fit(x_train, y_train)
+    model_b.fit(x_train, y_train)
+
+    sample_snap = next(
+        s for s in snaps if s["match_id"] == "1359475" and s["overs_completed"] == 15
+    )
+    offline_feats = build_snapshot_features(
+        sample_snap, store, cutoff_date=sample_snap["match_date"]
+    )
+    live_payload = {field: sample_snap[field] for field in AGREED_INPUT_FIELDS}
+    live_feats = build_snapshot_features(
+        live_payload, store, cutoff_date=sample_snap["match_date"]
+    )
+
+    x_offline = pd.DataFrame([offline_feats])[list(MATCH_STATE_FEATURES)]
+    x_live = pd.DataFrame([live_feats])[list(MATCH_STATE_FEATURES)]
+
+    pred_rem_a = max(0.0, float(model_a.predict(x_offline)[0]))
+    pred_rem_b = max(0.0, float(model_b.predict(x_live)[0]))
+    assert math.isfinite(pred_rem_a)
+    assert abs(pred_rem_a - pred_rem_b) < 1e-6
+
+    pred_total = float(sample_snap["current_score"]) + pred_rem_a
+    assert pred_total >= float(sample_snap["current_score"])

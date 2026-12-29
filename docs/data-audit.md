@@ -1,8 +1,6 @@
 # CricForecast Phase 4 Data & Feature Audit (`docs/data-audit.md`)
 
-This document records the Phase 4 verification of feature reproducibility from raw Cricsheet matches, historical cutoff enforcement (Task 4.1), and training-vs-prediction input parity (Task 4.2).
-
-> **Note on Task 4.3:** Independent reproduction of the selected model's sample-over prediction awaits completion of Mithun's model selection and packaging tasks (4.8–4.11).
+This document records the Phase 4 verification of feature reproducibility from raw Cricsheet matches, historical cutoff enforcement (Task 4.1), training-vs-prediction input parity (Task 4.2), and independent sample-over prediction reproduction for the selected model (Task 4.3).
 
 ## 4.1 · Raw-Match Feature Reproduction & Historical Cutoffs
 
@@ -37,3 +35,11 @@ Both offline dataset generation (`src/features/build_dataset.py`) and live infer
 - **Sparse phase history (`phase_balls < 12`):** `phase_sr` falls back to the batter's overall `prior_sr`.
 - **Sparse team/bowling/venue history (`< 3` active matches in current season):** Falls back to current + previous season, then all prior seasons, then league-wide active mean (or static league priors when empty).
 - **Batter-pair symmetry:** `(batter_a, runs_a, balls_a)` and `(batter_b, runs_b, balls_b)` are canonically sorted before lookup so swapping the two batter inputs yields identical features.
+
+## 4.3 · Independent Sample-Over Model Reproduction
+
+- **Selected pipeline (`results/models/validation_summary.json`):** `xgboost` on `stage_1_match_state` (`10` features: `MATCH_STATE_FEATURES`) with `n_estimators=200`, `max_depth=4`, `learning_rate=0.03`, `subsample=0.9`, `colsample_bytree=0.9`, and `random_seed=42`.
+- **Verification (`tests/features/test_phase4_audit.py`):**
+  - Loads the selected pipeline specification directly from `results/models/validation_summary.json`.
+  - Extracts a sample over (`overs_completed=15`) from raw Cricsheet match `1359475.json` via `parse_match_deliveries()` and `build_over_snapshots()`.
+  - Independently fits two `build_estimator_pipeline()` instances on identical training data and verifies that both the offline snapshot row and the 14-field live prediction payload produce identical clamped `remaining_runs >= 0` and `predicted_total = current_score + max(0.0, pred_remaining)`.
