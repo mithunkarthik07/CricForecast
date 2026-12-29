@@ -50,10 +50,12 @@ describe("CricForecast Frontend", () => {
     expect(screen.getByTestId("chart-point-15")).toBeInTheDocument();
     expect(screen.queryByTestId("chart-point-16")).not.toBeInTheDocument();
 
-    // 2. Modifying an input marks previous forecast as needing update
+    // 2. Modifying an input marks previous forecast as needing update & avoids leading zero
     const oversInput = screen.getByLabelText(/Overs Completed/i);
     await user.clear(oversInput);
+    expect(oversInput).toHaveValue(null);
     await user.type(oversInput, "16");
+    expect(oversInput).toHaveValue(16);
     expect(screen.getByText(/Match inputs modified/i)).toBeInTheDocument();
 
     const scoreInput = screen.getByLabelText(/Current Score/i);

@@ -30,14 +30,36 @@ const INITIAL_FORM: PredictionRequest = {
   balls_b: 12,
 };
 
+type NumericField =
+  | "overs_completed"
+  | "current_score"
+  | "wickets_lost"
+  | "runs_a"
+  | "balls_a"
+  | "runs_b"
+  | "balls_b";
+
+function makeInitialDrafts(): Record<NumericField, string> {
+  return {
+    overs_completed: String(INITIAL_FORM.overs_completed),
+    current_score: String(INITIAL_FORM.current_score),
+    wickets_lost: String(INITIAL_FORM.wickets_lost),
+    runs_a: String(INITIAL_FORM.runs_a),
+    balls_a: String(INITIAL_FORM.balls_a),
+    runs_b: String(INITIAL_FORM.runs_b),
+    balls_b: String(INITIAL_FORM.balls_b),
+  };
+}
+
 function formatStrikeRate(runs: number, balls: number): string {
-  if (!Number.isFinite(balls) || balls <= 0) return "0.0 (New)";
+  if (!Number.isFinite(runs) || !Number.isFinite(balls) || balls <= 0) return "0.0 (New)";
   return ((runs / balls) * 100).toFixed(1);
 }
 
 export function PredictorPage() {
   const [options, setOptions] = useState<OptionsResponse>(DEFAULT_OPTIONS);
   const [form, setForm] = useState<PredictionRequest>(INITIAL_FORM);
+  const [numDrafts, setNumDrafts] = useState<Record<NumericField, string>>(makeInitialDrafts);
   const [lastSubmitted, setLastSubmitted] = useState<PredictionRequest | null>(null);
   const [playerSearch, setPlayerSearch] = useState("");
   const [errors, setErrors] = useState<ValidationErrors>({});
@@ -78,6 +100,12 @@ export function PredictorPage() {
     });
   };
 
+  const updateNumericField = (key: NumericField, raw: string) => {
+    const cleaned = raw === "" ? "" : raw.replace(/^0+(?=\d)/, "");
+    setNumDrafts((prev) => ({ ...prev, [key]: cleaned }));
+    updateField(key, cleaned === "" ? Number.NaN : Number(cleaned));
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setApiError(null);
@@ -115,6 +143,7 @@ export function PredictorPage() {
 
   const handleReset = () => {
     setForm(INITIAL_FORM);
+    setNumDrafts(makeInitialDrafts());
     setLastSubmitted(null);
     setPlayerSearch("");
     setErrors({});
@@ -229,8 +258,8 @@ export function PredictorPage() {
                   inputMode="numeric"
                   min={1}
                   max={19}
-                  value={form.overs_completed}
-                  onChange={(e) => updateField("overs_completed", Number(e.target.value))}
+                  value={numDrafts.overs_completed}
+                  onChange={(e) => updateNumericField("overs_completed", e.target.value)}
                 />
                 {errors.overs_completed && (
                   <span className="field-error">{errors.overs_completed}</span>
@@ -244,8 +273,8 @@ export function PredictorPage() {
                   type="number"
                   inputMode="numeric"
                   min={0}
-                  value={form.current_score}
-                  onChange={(e) => updateField("current_score", Number(e.target.value))}
+                  value={numDrafts.current_score}
+                  onChange={(e) => updateNumericField("current_score", e.target.value)}
                 />
                 {errors.current_score && (
                   <span className="field-error">{errors.current_score}</span>
@@ -260,8 +289,8 @@ export function PredictorPage() {
                   inputMode="numeric"
                   min={0}
                   max={9}
-                  value={form.wickets_lost}
-                  onChange={(e) => updateField("wickets_lost", Number(e.target.value))}
+                  value={numDrafts.wickets_lost}
+                  onChange={(e) => updateNumericField("wickets_lost", e.target.value)}
                 />
                 {errors.wickets_lost && <span className="field-error">{errors.wickets_lost}</span>}
               </div>
@@ -307,8 +336,8 @@ export function PredictorPage() {
                     type="number"
                     inputMode="numeric"
                     min={0}
-                    value={form.runs_a}
-                    onChange={(e) => updateField("runs_a", Number(e.target.value))}
+                    value={numDrafts.runs_a}
+                    onChange={(e) => updateNumericField("runs_a", e.target.value)}
                   />
                   {errors.runs_a && <span className="field-error">{errors.runs_a}</span>}
                 </div>
@@ -320,8 +349,8 @@ export function PredictorPage() {
                     type="number"
                     inputMode="numeric"
                     min={0}
-                    value={form.balls_a}
-                    onChange={(e) => updateField("balls_a", Number(e.target.value))}
+                    value={numDrafts.balls_a}
+                    onChange={(e) => updateNumericField("balls_a", e.target.value)}
                   />
                   {errors.balls_a && <span className="field-error">{errors.balls_a}</span>}
                 </div>
@@ -358,8 +387,8 @@ export function PredictorPage() {
                     type="number"
                     inputMode="numeric"
                     min={0}
-                    value={form.runs_b}
-                    onChange={(e) => updateField("runs_b", Number(e.target.value))}
+                    value={numDrafts.runs_b}
+                    onChange={(e) => updateNumericField("runs_b", e.target.value)}
                   />
                   {errors.runs_b && <span className="field-error">{errors.runs_b}</span>}
                 </div>
@@ -371,8 +400,8 @@ export function PredictorPage() {
                     type="number"
                     inputMode="numeric"
                     min={0}
-                    value={form.balls_b}
-                    onChange={(e) => updateField("balls_b", Number(e.target.value))}
+                    value={numDrafts.balls_b}
+                    onChange={(e) => updateNumericField("balls_b", e.target.value)}
                   />
                   {errors.balls_b && <span className="field-error">{errors.balls_b}</span>}
                 </div>
