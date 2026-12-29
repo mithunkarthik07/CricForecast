@@ -27,16 +27,16 @@ Exploratory analysis computed strictly on `development.csv` (seasons `2023`–`2
 |---|---:|
 | `overs_completed` | -0.9018 |
 | `balls_left` | +0.9018 |
+| `venue_cond_rem_runs` | +0.8930 |
 | `venue_rem_runs_avg` | +0.8892 |
 | `opp_rem_runs_conceded_avg` | +0.8874 |
 | `team_rem_runs_avg` | +0.8778 |
+| `inter_finishing_x_balls_rem` | +0.8737 |
+| `inter_venue_x_opp_bowling` | +0.8590 |
 | `team_rem_wickets_avg` | +0.8534 |
 | `opp_rem_wickets_avg` | +0.8204 |
 | `current_score` | -0.7987 |
 | `wickets_lost` | -0.7633 |
-| `wickets_in_hand` | +0.7633 |
-| `opp_rem_economy` | -0.4704 |
-| `last_5_wickets` | -0.4390 |
 
 ## Top 12 Correlations with `remaining_runs` at Over 15
 
@@ -44,6 +44,8 @@ Exploratory analysis computed strictly on `development.csv` (seasons `2023`–`2
 |---|---:|
 | `wickets_lost` | -0.4831 |
 | `wickets_in_hand` | +0.4831 |
+| `inter_depth_x_wickets_rem` | +0.4517 |
+| `inter_crr_x_hist_accel` | +0.4153 |
 | `last_5_wickets` | -0.3836 |
 | `current_score` | +0.3822 |
 | `current_run_rate` | +0.3822 |
@@ -52,8 +54,6 @@ Exploratory analysis computed strictly on `development.csv` (seasons `2023`–`2
 | `recent_run_rate` | +0.3489 |
 | `batter_b_form10_runs` | +0.3343 |
 | `batter_b_form5_runs` | +0.3191 |
-| `batter_b_form10_balls` | +0.3167 |
-| `batter_b_form10_innings` | +0.3136 |
 
 ## Generated Charts
 

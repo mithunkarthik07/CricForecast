@@ -57,14 +57,32 @@ MATCH_STATE_FEATURES: tuple[str, ...] = (
 BATTER_FEATURES: tuple[str, ...] = tuple(
     col
     for col in FEATURE_COLUMNS
-    if col in {"runs_a", "balls_a", "live_sr_a", "runs_b", "balls_b", "live_sr_b", "pair_runs", "pair_balls"}
+    if col
+    in {
+        "runs_a",
+        "balls_a",
+        "live_sr_a",
+        "runs_b",
+        "balls_b",
+        "live_sr_b",
+        "pair_runs",
+        "pair_balls",
+        "pair_settled_count",
+    }
     or col.startswith(("batter_a_", "batter_b_", "pair_mean_"))
 )
 
-TEAM_OPPOSITION_FEATURES: tuple[str, ...] = (
+PARTNERSHIP_AND_TEAM_FEATURES: tuple[str, ...] = (
+    "partnership_sr",
+    "partnership_avg_contrib",
+    "partnership_sample_balls",
+    "partnership_has_sufficient",
     "team_rem_runs_avg",
     "team_rem_wickets_avg",
     "team_rem_sample_count",
+    "team_post_wicket_rr",
+    "team_cond_rem_rr",
+    "team_recovery_ratio",
     "opp_rem_runs_conceded_avg",
     "opp_rem_wickets_avg",
     "opp_rem_economy",
@@ -75,18 +93,34 @@ VENUE_FEATURES: tuple[str, ...] = (
     "venue_first_innings_avg",
     "venue_rem_runs_avg",
     "venue_match_count",
+    "venue_cond_rem_runs",
+    "venue_rem_runs_std",
+    "venue_recent_trend_total",
+    "venue_cond_rem_rr",
+)
+
+INTERACTION_FEATURES: tuple[str, ...] = tuple(
+    col for col in FEATURE_COLUMNS if col.startswith("inter_")
 )
 
 FEATURE_STAGES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("stage_1_match_state", MATCH_STATE_FEATURES),
-    ("stage_2_plus_batters", MATCH_STATE_FEATURES + BATTER_FEATURES),
+    ("stage_2_plus_batters_and_settled", MATCH_STATE_FEATURES + BATTER_FEATURES),
     (
-        "stage_3_plus_team_opposition",
-        MATCH_STATE_FEATURES + BATTER_FEATURES + TEAM_OPPOSITION_FEATURES,
+        "stage_3_plus_partnership_team_opp",
+        MATCH_STATE_FEATURES + BATTER_FEATURES + PARTNERSHIP_AND_TEAM_FEATURES,
     ),
     (
-        "stage_4_all_features_plus_venue",
-        MATCH_STATE_FEATURES + BATTER_FEATURES + TEAM_OPPOSITION_FEATURES + VENUE_FEATURES,
+        "stage_4_plus_enhanced_venue",
+        MATCH_STATE_FEATURES + BATTER_FEATURES + PARTNERSHIP_AND_TEAM_FEATURES + VENUE_FEATURES,
+    ),
+    (
+        "stage_5_plus_interactions",
+        MATCH_STATE_FEATURES
+        + BATTER_FEATURES
+        + PARTNERSHIP_AND_TEAM_FEATURES
+        + VENUE_FEATURES
+        + INTERACTION_FEATURES,
     ),
 )
 

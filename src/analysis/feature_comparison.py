@@ -60,13 +60,16 @@ LIVE_BATTER_FEATURES: tuple[str, ...] = (
 BATTER_HISTORY_FEATURES: tuple[str, ...] = tuple(
     col
     for col in FEATURE_COLUMNS
-    if col.startswith(("batter_a_", "batter_b_", "pair_mean_"))
+    if col == "pair_settled_count" or col.startswith(("batter_a_", "batter_b_", "pair_mean_", "partnership_"))
 )
 
 TEAM_OPPOSITION_FEATURES: tuple[str, ...] = (
     "team_rem_runs_avg",
     "team_rem_wickets_avg",
     "team_rem_sample_count",
+    "team_post_wicket_rr",
+    "team_cond_rem_rr",
+    "team_recovery_ratio",
     "opp_rem_runs_conceded_avg",
     "opp_rem_wickets_avg",
     "opp_rem_economy",
@@ -77,6 +80,11 @@ VENUE_FEATURES: tuple[str, ...] = (
     "venue_first_innings_avg",
     "venue_rem_runs_avg",
     "venue_match_count",
+    "venue_cond_rem_runs",
+    "venue_rem_runs_std",
+    "venue_recent_trend_total",
+    "venue_cond_rem_rr",
+    *(col for col in FEATURE_COLUMNS if col.startswith("inter_")),
 )
 
 FEATURE_GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (

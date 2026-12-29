@@ -5,7 +5,7 @@ Held-out `2026` data remained sealed throughout all tuning and selection.
 
 - **Random seed:** `42`
 - **Versions:** `scikit-learn==1.9.1`, `xgboost==3.2.0`
-- **Total grid trials evaluated:** `188`
+- **Total grid trials evaluated:** `235`
 
 ## Validation Fold Sizes
 
@@ -29,9 +29,10 @@ Held-out `2026` data remained sealed throughout all tuning and selection.
 | Stage | Feats | Linear | KNN | Random Forest | XGBoost |
 |---|---:|---:|---:|---:|---:|
 | `stage_1_match_state` | 7 | 16.93 | 17.24 | 16.97 | 16.64 |
-| `stage_2_plus_batters` | 46 | 17.93 | 24.03 | 17.64 | 18.11 |
-| `stage_3_plus_team_opposition` | 53 | 18.29 | 21.72 | 17.57 | 17.70 |
-| `stage_4_all_features_plus_venue` | 56 | 18.28 | 21.38 | 17.38 | 17.73 |
+| `stage_2_plus_batters_and_settled` | 60 | 18.07 | 25.39 | 17.68 | 18.21 |
+| `stage_3_plus_partnership_team_opp` | 74 | 18.66 | 23.19 | 17.57 | 17.56 |
+| `stage_4_plus_enhanced_venue` | 81 | 18.83 | 22.18 | 17.53 | 17.63 |
+| `stage_5_plus_interactions` | 87 | 19.01 | 21.44 | 17.52 | 17.69 |
 
 ## Selected Pipeline (Frozen Prior to 2026 Testing)
 

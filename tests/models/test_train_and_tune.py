@@ -73,7 +73,7 @@ def test_run_and_save_validation_study_writes_reports(tmp_path: Path) -> None:
     }
     df = pd.read_csv(csv_path)
     summary = run_validation_study(df, param_grids=small_grids)
-    assert summary["total_trials"] == 16
+    assert summary["total_trials"] == 20
     assert summary["selected_pipeline"]["model_family"] in {
         "linear_regression",
         "knn",
