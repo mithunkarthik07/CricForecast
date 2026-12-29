@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { RotateCcw, Search, Zap } from "lucide-react";
+import { RotateCcw, Search, X, Zap } from "lucide-react";
 import { fetchOptions, requestPrediction } from "../api/client";
 import { MatchScoreboard } from "../components/MatchScoreboard";
 import { PredictionResult } from "../components/PredictionResult";
@@ -78,16 +78,29 @@ export function PredictorPage() {
     };
   }, []);
 
-  const filteredPlayers = useMemo(() => {
-    const q = playerSearch.trim().toLowerCase();
-    const base = q
-      ? options.players.filter((p) => p.toLowerCase().includes(q))
-      : options.players;
-    // Always preserve selected players so native <select> value stays bound cleanly
+  const { filteredPlayers, matchedPlayerCount } = useMemo(() => {
+    const terms = playerSearch
+      .split(",")
+      .map((t) => t.trim().toLowerCase())
+      .filter(Boolean);
+
+    const matched =
+      terms.length > 0
+        ? options.players.filter((p) => {
+            const lower = p.toLowerCase();
+            return terms.some((term) => lower.includes(term));
+          })
+        : options.players;
+
+    const base = terms.length > 0 && matched.length === 0 ? options.players : matched;
+    // Always preserve currently selected players so native <select> remains consistent
     const required = new Set<string>();
     if (form.batter_a && form.batter_a !== UNKNOWN_BATTER_LABEL) required.add(form.batter_a);
     if (form.batter_b && form.batter_b !== UNKNOWN_BATTER_LABEL) required.add(form.batter_b);
-    return Array.from(new Set([...Array.from(required), ...base]));
+    return {
+      filteredPlayers: Array.from(new Set([...Array.from(required), ...base])),
+      matchedPlayerCount: matched.length,
+    };
   }, [options.players, playerSearch, form.batter_a, form.batter_b]);
 
   const updateField = <K extends keyof PredictionRequest>(key: K, value: PredictionRequest[K]) => {
@@ -299,15 +312,34 @@ export function PredictorPage() {
 
           <fieldset className="form-group">
             <legend>C. Active Batters</legend>
-            <div className="player-search-bar">
-              <Search size={14} className="search-bar-icon" aria-hidden="true" />
-              <input
-                type="search"
-                aria-label="Filter batter dropdown options"
-                placeholder="Quick-filter batter options (e.g. Kohli, Gill)..."
-                value={playerSearch}
-                onChange={(e) => setPlayerSearch(e.target.value)}
-              />
+            <div className="player-filter-group">
+              <div className="player-search-bar">
+                <Search size={14} className="search-bar-icon" aria-hidden="true" />
+                <input
+                  type="text"
+                  aria-label="Filter batter dropdown options"
+                  placeholder="Filter Batter A & B dropdowns (e.g. Dhoni or Dhoni, Gill)..."
+                  value={playerSearch}
+                  onChange={(e) => setPlayerSearch(e.target.value)}
+                />
+                {playerSearch && (
+                  <button
+                    type="button"
+                    className="search-clear-btn"
+                    aria-label="Clear batter filter"
+                    onClick={() => setPlayerSearch("")}
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {playerSearch.trim() && (
+                <p className="filter-status-note">
+                  {matchedPlayerCount > 0
+                    ? `Matched ${matchedPlayerCount} batter(s) — select from Batter A / Batter B below.`
+                    : `No exact match for "${playerSearch.trim()}" — showing all ${options.players.length} batters.`}
+                </p>
+              )}
             </div>
 
             <div className="batter-block">

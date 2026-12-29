@@ -1334,11 +1334,16 @@ a:hover {
   font-weight: 600;
 }
 
+.player-filter-group {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
 .player-search-bar {
   position: relative;
   display: flex;
   align-items: center;
-  margin-bottom: 0.85rem;
 }
 
 .search-bar-icon {
@@ -1351,13 +1356,37 @@ a:hover {
 .player-search-bar input {
   width: 100%;
   height: 38px;
-  padding: 0.4rem 0.75rem 0.4rem 2.1rem;
+  padding: 0.4rem 2.2rem 0.4rem 2.1rem;
   border: 1px solid var(--border-subtle);
   border-radius: 10px;
   background: var(--bg-secondary);
   color: var(--text-primary);
   font: inherit;
   font-size: 0.85rem;
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 0.45rem;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: none;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.search-clear-btn:hover {
+  color: var(--text-primary);
+}
+
+.filter-status-note {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--accent-teal);
 }
 
 .batter-block {

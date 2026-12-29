@@ -51,6 +51,12 @@ describe("CricForecast Frontend", () => {
     expect(screen.queryByTestId("chart-point-16")).not.toBeInTheDocument();
 
     // 2. Modifying an input marks previous forecast as needing update & avoids leading zero
+    const filterInput = screen.getByLabelText(/Filter batter dropdown options/i);
+    await user.type(filterInput, "dhoni, gill");
+    expect(screen.getByText(/Matched 2 batter\(s\)/i)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Batter A"), "MS Dhoni");
+    await user.click(screen.getByRole("button", { name: /Clear batter filter/i }));
+
     const oversInput = screen.getByLabelText(/Overs Completed/i);
     await user.clear(oversInput);
     expect(oversInput).toHaveValue(null);
