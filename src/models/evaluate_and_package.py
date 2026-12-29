@@ -38,7 +38,7 @@ DEFAULT_RESULTS_DIR = ROOT_DIR / "results" / "models"
 DEFAULT_MODELS_DIR = ROOT_DIR / "models"
 DEFAULT_VALIDATION_SUMMARY = DEFAULT_RESULTS_DIR / "validation_summary.json"
 
-MODEL_VERSION = "cricforecast-xgb-v1.0.0"
+MODEL_VERSION = "cricforecast-xgb-v1.1.0"
 
 
 def load_frozen_selection(validation_summary_path: Path = DEFAULT_VALIDATION_SUMMARY) -> dict[str, Any]:

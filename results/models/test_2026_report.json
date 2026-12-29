@@ -10,20 +10,17 @@
       "wickets_in_hand",
       "balls_left",
       "current_run_rate",
-      "run_rate_projection",
-      "last_5_runs",
-      "last_5_wickets",
-      "recent_run_rate"
+      "run_rate_projection"
     ],
     "params": {
-      "n_estimators": 200,
+      "n_estimators": 100,
       "max_depth": 4,
-      "learning_rate": 0.03,
+      "learning_rate": 0.06,
       "subsample": 0.9,
       "colsample_bytree": 0.9
     },
     "random_seed": 42,
-    "validation_mean_mae": 16.7348
+    "validation_mean_mae": 16.6389
   },
   "train_dataset": {
     "seasons": [
@@ -44,36 +41,36 @@
   "ml_model": {
     "row_count": 1344,
     "match_count": 71,
-    "mae": 18.3327,
-    "rmse": 24.1017,
-    "r2_remaining_runs": 0.8258,
-    "r2_final_score": 0.5525,
+    "mae": 18.4494,
+    "rmse": 24.2259,
+    "r2_remaining_runs": 0.824,
+    "r2_final_score": 0.5479,
     "mae_by_over": {
-      "1": 29.6642,
-      "2": 29.587,
-      "3": 26.7135,
-      "4": 23.0094,
-      "5": 23.8836,
-      "6": 22.3588,
-      "7": 23.4421,
-      "8": 21.7942,
-      "9": 19.1516,
-      "10": 18.6579,
-      "11": 17.1306,
-      "12": 16.4573,
-      "13": 15.0153,
-      "14": 13.8291,
-      "15": 12.2946,
-      "16": 10.9877,
-      "17": 9.9265,
-      "18": 8.069,
-      "19": 5.5451
+      "1": 29.8974,
+      "2": 29.7537,
+      "3": 27.0408,
+      "4": 23.351,
+      "5": 24.3553,
+      "6": 22.4803,
+      "7": 23.3783,
+      "8": 21.7261,
+      "9": 19.3693,
+      "10": 18.7752,
+      "11": 17.1879,
+      "12": 16.5106,
+      "13": 15.3583,
+      "14": 13.9029,
+      "15": 12.1469,
+      "16": 11.18,
+      "17": 9.9381,
+      "18": 7.9702,
+      "19": 5.3977
     },
     "highlight_overs_mae": {
-      "6": 22.3588,
-      "10": 18.6579,
-      "15": 12.2946,
-      "19": 5.5451
+      "6": 22.4803,
+      "10": 18.7752,
+      "15": 12.1469,
+      "19": 5.3977
     }
   },
   "run_rate_baseline": {
@@ -111,29 +108,29 @@
       "19": 5.2794
     }
   },
-  "mae_improvement_vs_baseline": 9.0857,
+  "mae_improvement_vs_baseline": 8.969,
   "error_distribution": {
-    "mean_bias_runs": -0.4785,
-    "median_abs_error": 13.8678,
-    "p75_abs_error": 27.0063,
-    "p90_abs_error": 40.4193,
-    "within_10_runs_pct": 38.62,
-    "within_20_runs_pct": 64.36
+    "mean_bias_runs": -0.4192,
+    "median_abs_error": 13.979,
+    "p75_abs_error": 27.2052,
+    "p90_abs_error": 41.595,
+    "within_10_runs_pct": 37.72,
+    "within_20_runs_pct": 63.84
   },
   "phase_breakdown": {
     "powerplay_1_6": {
       "rows": 426,
-      "ml_mae": 25.8694,
+      "ml_mae": 26.1464,
       "baseline_mae": 47.6808
     },
     "middle_7_15": {
       "rows": 639,
-      "ml_mae": 17.5303,
+      "ml_mae": 17.5951,
       "baseline_mae": 22.0178
     },
     "death_16_19": {
       "rows": 279,
-      "ml_mae": 8.6627,
+      "ml_mae": 8.6538,
       "baseline_mae": 8.8492
     }
   },
@@ -151,10 +148,10 @@
       "actual_remaining_runs": 73,
       "actual_final_score": 75,
       "run_rate_projection": 40.0,
-      "predicted_remaining_runs": 164.50999450683594,
-      "predicted_final_score": 166.51,
-      "signed_error_ml": 91.51,
-      "abs_error_ml": 91.51,
+      "predicted_remaining_runs": 163.94000244140625,
+      "predicted_final_score": 165.94,
+      "signed_error_ml": 90.94,
+      "abs_error_ml": 90.94,
       "abs_error_baseline": 35.0
     },
     {
@@ -170,10 +167,10 @@
       "actual_remaining_runs": 239,
       "actual_final_score": 254,
       "run_rate_projection": 150.0,
-      "predicted_remaining_runs": 151.33999633789062,
-      "predicted_final_score": 166.34,
-      "signed_error_ml": -87.66,
-      "abs_error_ml": 87.66,
+      "predicted_remaining_runs": 151.7100067138672,
+      "predicted_final_score": 166.71,
+      "signed_error_ml": -87.29,
+      "abs_error_ml": 87.29,
       "abs_error_baseline": 104.0
     },
     {
@@ -189,10 +186,10 @@
       "actual_remaining_runs": 128,
       "actual_final_score": 155,
       "run_rate_projection": 270.0,
-      "predicted_remaining_runs": 212.80999755859375,
-      "predicted_final_score": 239.81,
-      "signed_error_ml": 84.81,
-      "abs_error_ml": 84.81,
+      "predicted_remaining_runs": 211.86000061035156,
+      "predicted_final_score": 238.86,
+      "signed_error_ml": 83.86,
+      "abs_error_ml": 83.86,
       "abs_error_baseline": 115.0
     },
     {
@@ -208,10 +205,10 @@
       "actual_remaining_runs": 247,
       "actual_final_score": 254,
       "run_rate_projection": 140.0,
-      "predicted_remaining_runs": 168.8800048828125,
-      "predicted_final_score": 175.88,
-      "signed_error_ml": -78.12,
-      "abs_error_ml": 78.12,
+      "predicted_remaining_runs": 168.24000549316406,
+      "predicted_final_score": 175.24,
+      "signed_error_ml": -78.76,
+      "abs_error_ml": 78.76,
       "abs_error_baseline": 114.0
     },
     {
@@ -227,10 +224,10 @@
       "actual_remaining_runs": 228,
       "actual_final_score": 254,
       "run_rate_projection": 173.33,
-      "predicted_remaining_runs": 154.5500030517578,
-      "predicted_final_score": 180.55,
-      "signed_error_ml": -73.45,
-      "abs_error_ml": 73.45,
+      "predicted_remaining_runs": 153.92999267578125,
+      "predicted_final_score": 179.93,
+      "signed_error_ml": -74.07,
+      "abs_error_ml": 74.07,
       "abs_error_baseline": 80.67
     }
   ]

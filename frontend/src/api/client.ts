@@ -7,15 +7,12 @@ export function computeMockPrediction(input: PredictionRequest): PredictionRespo
   const runRateProjection = (input.current_score * 20) / input.overs_completed;
   const oversLeft = 20 - input.overs_completed;
   const wicketsInHand = 10 - input.wickets_lost;
-  const recentWindow = Math.min(input.overs_completed, 5);
-  const recentRate = input.last_5_runs / recentWindow;
   const crr = input.current_score / input.overs_completed;
 
   // Context-aware mock estimator reflecting death-over acceleration & wickets in hand
   const phaseBoost = input.overs_completed >= 14 ? 1.18 : input.overs_completed >= 6 ? 1.08 : 1.02;
   const wicketFactor = 0.65 + 0.055 * wicketsInHand;
-  const blendedRate = 0.55 * crr + 0.45 * recentRate;
-  const rawRemaining = Math.max(0, Math.round(blendedRate * oversLeft * phaseBoost * wicketFactor));
+  const rawRemaining = Math.max(0, Math.round(crr * oversLeft * phaseBoost * wicketFactor));
   const predictedFinal = input.current_score + rawRemaining;
 
   const warnings: string[] = [];
@@ -27,7 +24,7 @@ export function computeMockPrediction(input: PredictionRequest): PredictionRespo
     predicted_remaining_runs: rawRemaining,
     predicted_final_score: predictedFinal,
     run_rate_projection: Number(runRateProjection.toFixed(1)),
-    model_version: "cricforecast-xgb-v1.0.0 (mock)",
+    model_version: "cricforecast-xgb-v1.1.0 (mock)",
     fallback_warnings: warnings,
     source: "mock",
   };
@@ -60,8 +57,27 @@ export async function requestPrediction(input: PredictionRequest): Promise<Predi
       body: JSON.stringify(input),
     });
     if (!res.ok) {
-      const detail = await res.text();
-      throw new Error(detail || `API error (${res.status})`);
+      const text = await res.text();
+      try {
+        const parsed = JSON.parse(text);
+        if (parsed?.detail?.field_errors) {
+          const msgs = Object.entries(parsed.detail.field_errors)
+            .map(([k, v]) => `${k}: ${v}`)
+            .join(" ");
+          throw new Error(msgs || parsed.detail.message || `API error (${res.status})`);
+        }
+        if (parsed?.detail?.message) {
+          throw new Error(String(parsed.detail.message));
+        }
+      } catch (parseErr) {
+        if (parseErr instanceof Error && parseErr.message !== text && !text.startsWith("{")) {
+          throw parseErr;
+        }
+        if (parseErr instanceof Error && text.startsWith("{") && parseErr.name !== "SyntaxError") {
+          throw parseErr;
+        }
+      }
+      throw new Error(text || `API error (${res.status})`);
     }
     const payload = (await res.json()) as Omit<PredictionResponse, "source">;
     return { ...payload, source: "api" };

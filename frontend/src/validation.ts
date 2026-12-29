@@ -50,17 +50,5 @@ export function validatePredictionRequest(input: PredictionRequest): ValidationE
     errors.balls_b = "Batter B balls cannot be negative.";
   }
 
-  if (!Number.isFinite(input.last_5_runs) || input.last_5_runs < 0) {
-    errors.last_5_runs = "Last 5 overs runs cannot be negative.";
-  } else if (input.last_5_runs > input.current_score) {
-    errors.last_5_runs = "Last 5 overs runs cannot exceed current score.";
-  }
-
-  if (!Number.isInteger(input.last_5_wickets) || input.last_5_wickets < 0) {
-    errors.last_5_wickets = "Last 5 overs wickets cannot be negative.";
-  } else if (input.last_5_wickets > input.wickets_lost) {
-    errors.last_5_wickets = "Last 5 overs wickets cannot exceed total wickets lost.";
-  }
-
   return errors;
 }

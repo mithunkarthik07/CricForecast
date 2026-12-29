@@ -52,9 +52,6 @@ MATCH_STATE_FEATURES: tuple[str, ...] = (
     "balls_left",
     "current_run_rate",
     "run_rate_projection",
-    "last_5_runs",
-    "last_5_wickets",
-    "recent_run_rate",
 )
 
 BATTER_FEATURES: tuple[str, ...] = tuple(

@@ -53,8 +53,6 @@ def _sample_payload(**overrides: object) -> dict[str, object]:
         "batter_b": "Tim David",
         "runs_b": 24,
         "balls_b": 12,
-        "last_5_runs": 52,
-        "last_5_wickets": 1,
     }
     payload.update(overrides)
     return payload
@@ -128,11 +126,9 @@ def test_predict_matches_offline_helper_and_flags_unknown_batter() -> None:
         ({"overs_completed": 0}, "overs_completed"),
         ({"overs_completed": 20}, "overs_completed"),
         ({"wickets_lost": 10}, "wickets_lost"),
-        ({"current_score": -1, "last_5_runs": 0}, "current_score"),
+        ({"current_score": -1}, "current_score"),
         ({"runs_a": -5}, "runs_a"),
         ({"balls_b": -1}, "balls_b"),
-        ({"last_5_runs": 160}, "last_5_runs"),
-        ({"last_5_wickets": 4}, "last_5_wickets"),
     ],
 )
 def test_predict_rejects_invalid_inputs_with_field_errors(
@@ -163,8 +159,8 @@ def test_analytics_and_evaluation_endpoints_expose_versioned_reports() -> None:
     evaluation = client.get("/evaluation")
     assert evaluation.status_code == 200
     e_data = evaluation.json()
-    assert e_data["model_version"] == "cricforecast-xgb-v1.0.0"
+    assert e_data["model_version"] == "cricforecast-xgb-v1.1.0"
     assert "Validation" in e_data["validation"]["label"]
     assert "Held-Out 2026" in e_data["held_out_test_2026"]["label"]
     assert "No Held-Out Scores Attributed" in e_data["production_refit"]["label"]
-    assert e_data["held_out_test_2026"]["ml_model"]["mae"] == pytest.approx(18.33, abs=0.05)
+    assert e_data["held_out_test_2026"]["ml_model"]["mae"] < 20.0

@@ -70,7 +70,7 @@ Returns canonical selector options (`teams`, `venues`, `players`) plus the `"Unk
 
 ## 3. `POST /predict`
 
-Accepts the **14 agreed prediction inputs** and returns the ML forecast, clamped remaining runs, run-rate baseline, signed difference, model version, and any fallback warnings.
+Accepts the **12 shared prediction inputs** (scorecard-ready fields without manual last-5-over calculations) and returns the ML forecast, clamped remaining runs, run-rate baseline, signed difference, model version, and any fallback warnings.
 
 ### Request Body
 ```json
@@ -81,14 +81,12 @@ Accepts the **14 agreed prediction inputs** and returns the ML forecast, clamped
   "overs_completed": 15,
   "current_score": 150,
   "wickets_lost": 3,
-  "batter_a": "Virat Kohli",
+  "batter_a": "V Kohli",
   "runs_a": 78,
   "balls_a": 45,
-  "batter_b": "Tim David",
+  "batter_b": "TH David",
   "runs_b": 24,
-  "balls_b": 12,
-  "last_5_runs": 52,
-  "last_5_wickets": 1
+  "balls_b": 12
 }
 ```
 
@@ -119,7 +117,7 @@ If `"Unknown"` or a player without prior IPL history is supplied:
 ```
 
 ### `422 Unprocessable Entity` (Field-Level Validation Error)
-Rejects: identical teams, duplicate known batters, `overs_completed` outside `1..19`, `wickets_lost` outside `0..9`, negative numbers, `last_5_runs > current_score`, `last_5_wickets > wickets_lost`.
+Rejects: identical teams, duplicate known batters, `overs_completed` outside `1..19`, `wickets_lost` outside `0..9`, and negative numbers.
 
 ```json
 {
@@ -127,8 +125,7 @@ Rejects: identical teams, duplicate known batters, `overs_completed` outside `1.
     "code": "VALIDATION_ERROR",
     "message": "Invalid match state inputs.",
     "field_errors": {
-      "bowling_team": "Bowling team must be different from batting team.",
-      "last_5_runs": "Last 5 overs runs cannot exceed current score."
+      "bowling_team": "Bowling team must be different from batting team."
     }
   }
 }

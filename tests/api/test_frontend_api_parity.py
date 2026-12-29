@@ -35,7 +35,7 @@ def _load_frontend_initial_form() -> dict[str, object]:
 
 def test_frontend_initial_form_matches_api_and_offline_prediction() -> None:
     form_payload = _load_frontend_initial_form()
-    assert len(form_payload) == 14
+    assert len(form_payload) == 12
 
     store = HistoricalStore.from_deliveries([])
     dummy = DummyRegressor(strategy="constant", constant=61.25)
