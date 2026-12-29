@@ -115,12 +115,15 @@ describe("CricForecast Frontend", () => {
       expect(screen.getByTestId("chart-point-19")).toBeInTheDocument();
     });
 
-    // Invalid inputs: identical teams & duplicate known batter
+    // Invalid inputs: identical teams, duplicate known batter & >120 balls
     await user.selectOptions(
       screen.getByLabelText("Bowling Team"),
       "Royal Challengers Bengaluru"
     );
     await user.selectOptions(screen.getByLabelText("Batter B"), "V Kohli");
+    const ballsAInput = screen.getByLabelText("Batter A Balls");
+    await user.clear(ballsAInput);
+    await user.type(ballsAInput, "200");
     await user.click(screen.getByRole("button", { name: /Predict Final Score/i }));
 
     expect(
@@ -128,6 +131,9 @@ describe("CricForecast Frontend", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Batter A and Batter B cannot be the same known player/i)
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Batter A balls cannot exceed 120 in a 20-over innings/i)
     ).toBeInTheDocument();
   });
 

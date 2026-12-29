@@ -381,6 +381,7 @@ export function PredictorPage() {
                     type="number"
                     inputMode="numeric"
                     min={0}
+                    max={120}
                     value={numDrafts.balls_a}
                     onChange={(e) => updateNumericField("balls_a", e.target.value)}
                   />
@@ -432,6 +433,7 @@ export function PredictorPage() {
                     type="number"
                     inputMode="numeric"
                     min={0}
+                    max={120}
                     value={numDrafts.balls_b}
                     onChange={(e) => updateNumericField("balls_b", e.target.value)}
                   />

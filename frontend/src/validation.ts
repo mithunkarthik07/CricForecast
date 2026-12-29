@@ -42,12 +42,23 @@ export function validatePredictionRequest(input: PredictionRequest): ValidationE
   }
   if (!Number.isFinite(input.balls_a) || input.balls_a < 0) {
     errors.balls_a = "Batter A balls cannot be negative.";
+  } else if (input.balls_a > 120) {
+    errors.balls_a = "Batter A balls cannot exceed 120 in a 20-over innings.";
   }
   if (!Number.isFinite(input.runs_b) || input.runs_b < 0) {
     errors.runs_b = "Batter B runs cannot be negative.";
   }
   if (!Number.isFinite(input.balls_b) || input.balls_b < 0) {
     errors.balls_b = "Batter B balls cannot be negative.";
+  } else if (input.balls_b > 120) {
+    errors.balls_b = "Batter B balls cannot exceed 120 in a 20-over innings.";
+  } else if (
+    Number.isFinite(input.balls_a) &&
+    input.balls_a >= 0 &&
+    input.balls_a + input.balls_b > 126
+  ) {
+    errors.balls_b =
+      "Combined balls faced by Batter A and Batter B cannot exceed 126 in a 20-over innings.";
   }
 
   return errors;
