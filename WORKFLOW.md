@@ -144,7 +144,7 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 - [x] **2.8** Build a small synthetic match using the agreed fields. Check that 150/3 after 15 overs projects to 200.
 - [x] **2.9** Implement chronological splits by match ID and season. Reserve 2026 for final testing.
 - [x] **2.10** Implement MAE, RMSE and R². Test the results against hand-calculated examples.
-- [ ] **2.11** Inspect development data for missing fields, duplicates and incorrect over counts.
+- [x] **2.11** Inspect development data for missing fields, duplicates and incorrect over counts.
 
 **Phase complete when** both members verify scores and wickets against a scorecard at overs 6, 10 and 15. Vignesh hands Mithun the development data and field definitions.
 
@@ -161,9 +161,9 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 
 ### Mithun
 
-- [ ] **3.7** Plot feature distributions and correlations on development data.
-- [ ] **3.8** Check unknown players, sparse histories and missing values. Flag inputs unavailable during manual entry.
-- [ ] **3.9** Compare feature groups with a simple regression on validation folds. Record which features help at over 15 and across all overs. Keep these results separate from the final test.
+- [x] **3.7** Plot feature distributions and correlations on development data.
+- [x] **3.8** Check unknown players, sparse histories and missing values. Flag inputs unavailable during manual entry.
+- [x] **3.9** Compare feature groups with a simple regression on validation folds. Record which features help at over 15 and across all overs. Keep these results separate from the final test.
 
 **Phase complete when** the feature table has unique match-over keys and passes the leakage tests. Both members agree on which features the website can supply.
 
