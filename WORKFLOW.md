@@ -177,14 +177,14 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 
 ### Mithun
 
-- [ ] **4.4** Inspect missing values, feature distributions and correlations on development data. Fit imputers, encoders, scalers and feature selection within each training fold. Scale KNN inputs.
-- [ ] **4.5** Compare current run rate × 20 with Multiple Linear Regression, KNN Regression, Random Forest and XGBoost. Predict remaining runs and add the current score. Clamp negative remaining runs to zero.
-- [ ] **4.6** Tune on the two chronological validation folds only. Compare odd K values and neighbour weighting for KNN, tree depth and leaf size for Random Forest, and depth, learning rate and tree count for XGBoost. Use ordinary linear regression as a fixed benchmark. Log the parameter grid and random seed.
-- [ ] **4.7** Start with match state alone. Add batter, team, venue and bowling features in stages. Compare on identical eligible rows. Log settings, random seeds, model versions and feature lists.
-- [ ] **4.8** Select the model with the lowest average validation MAE across both seasons. Report MAE in runs by over, especially overs 6, 10, 15 and 19. Also report RMSE, R², match counts and row counts. If results are close, prefer the simpler stable pipeline.
-- [ ] **4.9** Freeze features and settings before evaluating 2026. Historical statistics may update after each earlier match as they would during deployment. Keep fitted model parameters fixed throughout testing.
-- [ ] **4.10** Save the test predictions, baseline comparison and error breakdown. If performance disappoints, report it honestly. Further tuning on 2026 consumes that holdout.
-- [ ] **4.11** Preserve the locked 2023–2025 model and its 2026 report. Refit the selected pipeline on 2023–2026 for future matches. Package the production model with its preprocessing, feature order, historical lookup tables, cutoff date and dependency versions. Never attribute the held-out scores to the refit.
+- [x] **4.4** Inspect missing values, feature distributions and correlations on development data. Fit imputers, encoders, scalers and feature selection within each training fold. Scale KNN inputs.
+- [x] **4.5** Compare current run rate × 20 with Multiple Linear Regression, KNN Regression, Random Forest and XGBoost. Predict remaining runs and add the current score. Clamp negative remaining runs to zero.
+- [x] **4.6** Tune on the two chronological validation folds only. Compare odd K values and neighbour weighting for KNN, tree depth and leaf size for Random Forest, and depth, learning rate and tree count for XGBoost. Use ordinary linear regression as a fixed benchmark. Log the parameter grid and random seed.
+- [x] **4.7** Start with match state alone. Add batter, team, venue and bowling features in stages. Compare on identical eligible rows. Log settings, random seeds, model versions and feature lists.
+- [x] **4.8** Select the model with the lowest average validation MAE across both seasons. Report MAE in runs by over, especially overs 6, 10, 15 and 19. Also report RMSE, R², match counts and row counts. If results are close, prefer the simpler stable pipeline.
+- [x] **4.9** Freeze features and settings before evaluating 2026. Historical statistics may update after each earlier match as they would during deployment. Keep fitted model parameters fixed throughout testing.
+- [x] **4.10** Save the test predictions, baseline comparison and error breakdown. If performance disappoints, report it honestly. Further tuning on 2026 consumes that holdout.
+- [x] **4.11** Preserve the locked 2023–2025 model and its 2026 report. Refit the selected pipeline on 2023–2026 for future matches. Package the production model with its preprocessing, feature order, historical lookup tables, cutoff date and dependency versions. Never attribute the held-out scores to the refit.
 
 **Phase complete when** the team has saved the selected pipeline, baseline comparison and 2026 test report. Begin the website only after this review.
 
