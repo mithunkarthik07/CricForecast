@@ -149,7 +149,8 @@ def test_reproduce_selected_model_sample_over_prediction() -> None:
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     selected = summary["selected_pipeline"]
     assert selected["model_family"] == "xgboost"
-    assert selected["stage"] == "stage_1_match_state"
+    assert selected["stage_name"] == "stage_1_match_state"
+    assert tuple(selected["features"]) == MATCH_STATE_FEATURES
 
     deliveries = _load_raw_match_deliveries(["1359475", "1359476", "1359477", "1359478"])
     store = HistoricalStore.from_deliveries(deliveries)
