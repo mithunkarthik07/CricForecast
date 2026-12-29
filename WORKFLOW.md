@@ -192,13 +192,13 @@ Private repositories need a GitHub plan that supports [branch rulesets](https://
 
 ### Vignesh
 
-- [ ] **5.1** Turn Mithun’s mockups into responsive components and connect the form and results to the FastAPI endpoints.
-- [ ] **5.2** Build team and venue selectors, the two batter entries and match-state inputs. Show a clear unknown-player option.
-- [ ] **5.3** Display predicted total, remaining runs, run-rate projection and the difference between the two totals.
-- [ ] **5.4** Plot only predictions recorded during the current match. A single entry at over 15 supplies one point. Reset history when a new match starts.
-- [ ] **5.5** Check loading, error and empty states, mobile layout and keyboard navigation. Show data attribution in the footer.
-- [ ] **5.6** Implement Home, Predictor, Analytics, Model Performance and About pages. Include team, venue and player filters, validation charts, the locked test results, data attribution and the repository link.
-- [ ] **5.7** Provide the frontend lockfile and a reproducible production build. Add a browser test covering match entry, prediction, next-over update and reset.
+- [x] **5.1** Turn Mithun’s mockups into responsive components and connect the form and results to the FastAPI endpoints.
+- [x] **5.2** Build team and venue selectors, the two batter entries and match-state inputs. Show a clear unknown-player option.
+- [x] **5.3** Display predicted total, remaining runs, run-rate projection and the difference between the two totals.
+- [x] **5.4** Plot only predictions recorded during the current match. A single entry at over 15 supplies one point. Reset history when a new match starts.
+- [x] **5.5** Check loading, error and empty states, mobile layout and keyboard navigation. Show data attribution in the footer.
+- [x] **5.6** Implement Home, Predictor, Analytics, Model Performance and About pages. Include team, venue and player filters, validation charts, the locked test results, data attribution and the repository link.
+- [x] **5.7** Provide the frontend lockfile and a reproducible production build. Add a browser test covering match entry, prediction, next-over update and reset.
 
 ### Mithun
 
