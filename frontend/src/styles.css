@@ -622,13 +622,13 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 520px;
+  min-height: 440px;
   padding: 0.5rem;
 }
 
 .cricket-ball-stage {
-  width: min(100%, 540px);
-  height: clamp(420px, 54vh, 540px);
+  width: min(100%, 460px);
+  height: clamp(360px, 46vh, 460px);
   display: flex;
   align-items: center;
   justify-content: center;
