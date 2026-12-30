@@ -197,10 +197,8 @@ function createKookaburraSeam(ballRadius: number): {
     seamGroup.add(welt);
   }
 
-  // Classic 6-row white cricket ball seam:
-  // - Inner pair: 2 raised cream-white chevron zigzag rows tightly flanking the center ridge
-  // - Outer pairs: 4 raised charcoal-black zigzag stitch rows (2 left, 2 right)
-  const stitchCount = 76;
+  // Classic 6-row white cricket ball seam with wide, bold chevron stitches:
+  const stitchCount = 52;
   const rows: {
     lat: number;
     phase: number;
@@ -208,19 +206,19 @@ function createKookaburraSeam(ballRadius: number): {
     isBlack: boolean;
     radiusScale: number;
   }[] = [
-    // Inner center cream-white zigzag seam
-    { lat: -0.022, phase: 0, tilt: 0.52, isBlack: false, radiusScale: 1.012 },
-    { lat: 0.022, phase: Math.PI / stitchCount, tilt: -0.52, isBlack: false, radiusScale: 1.012 },
-    // Mid black zigzag rows
-    { lat: -0.068, phase: 0, tilt: 0.56, isBlack: true, radiusScale: 1.007 },
-    { lat: 0.068, phase: Math.PI / stitchCount, tilt: -0.56, isBlack: true, radiusScale: 1.007 },
-    // Outer black zigzag rows
-    { lat: -0.105, phase: Math.PI / stitchCount, tilt: -0.56, isBlack: true, radiusScale: 1.005 },
-    { lat: 0.105, phase: 0, tilt: 0.56, isBlack: true, radiusScale: 1.005 },
+    // Wide center cream-white chevron zigzag seam
+    { lat: -0.028, phase: 0, tilt: 0.64, isBlack: false, radiusScale: 1.015 },
+    { lat: 0.028, phase: Math.PI / stitchCount, tilt: -0.64, isBlack: false, radiusScale: 1.015 },
+    // Mid black zigzag rows (wider spacing)
+    { lat: -0.092, phase: 0, tilt: 0.68, isBlack: true, radiusScale: 1.009 },
+    { lat: 0.092, phase: Math.PI / stitchCount, tilt: -0.68, isBlack: true, radiusScale: 1.009 },
+    // Outer black zigzag rows (wider spacing)
+    { lat: -0.142, phase: Math.PI / stitchCount, tilt: -0.68, isBlack: true, radiusScale: 1.006 },
+    { lat: 0.142, phase: 0, tilt: 0.68, isBlack: true, radiusScale: 1.006 },
   ];
 
-  // Build alternating chevron V-zigzag stitches around the sphere
-  const stitchGeo = new THREE.CapsuleGeometry(0.012, 0.036, 4, 8);
+  // Wider, bolder stitch capsules that read clearly as cricket ball seam threads
+  const stitchGeo = new THREE.CapsuleGeometry(0.0155, 0.056, 4, 8);
   const creamThreadMat = new THREE.MeshStandardMaterial({
     color: 0xf4efe1,
     roughness: 0.42,
@@ -250,7 +248,7 @@ function createKookaburraSeam(ballRadius: number): {
       const lon = (i / stitchCount) * Math.PI * 2 + row.phase;
       // Alternating chevron direction creates realistic zigzag lock-stitch look
       const zigAngle = (i % 2 === 0 ? 1 : -1) * row.tilt;
-      const latOffset = (i % 2 === 0 ? 0.005 : -0.005) + row.lat;
+      const latOffset = (i % 2 === 0 ? 0.011 : -0.011) + row.lat;
       const cosLat = Math.cos(latOffset);
       const sinLat = Math.sin(latOffset);
       const r = ballRadius * row.radiusScale;
@@ -357,7 +355,7 @@ export default function CricketBall3D() {
     bottomFill.position.set(0.6, -4.0, 2.4);
     scene.add(bottomFill);
 
-    const ballRadius = 1.56;
+    const ballRadius = 1.24;
     const { map, bumpMap, roughnessMap } = createLeatherTextures();
     const sphereGeo = new THREE.SphereGeometry(ballRadius, 72, 72);
     const ballMat = new THREE.MeshPhysicalMaterial({
@@ -402,7 +400,7 @@ export default function CricketBall3D() {
     sCtx.fillRect(0, 0, 256, 256);
 
     const shadowTex = new THREE.CanvasTexture(shadowCanvas);
-    const shadowGeo = new THREE.PlaneGeometry(3.2, 0.82);
+    const shadowGeo = new THREE.PlaneGeometry(2.7, 0.72);
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
@@ -410,7 +408,7 @@ export default function CricketBall3D() {
       opacity: 0.8,
     });
     const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
-    shadowPlane.position.set(0, -1.78, -0.15);
+    shadowPlane.position.set(0, -1.52, -0.15);
     scene.add(shadowPlane);
 
     let pointerX = 0;
@@ -461,9 +459,9 @@ export default function CricketBall3D() {
       lastTime = now;
       elapsed += delta;
 
-      // Fast, smooth diagonal delivery spin
-      spinGroup.rotation.y += delta * 1.35;
-      spinGroup.rotation.x = Math.sin(elapsed * 0.85) * 0.14;
+      // Crisp, fast, smooth diagonal delivery spin
+      spinGroup.rotation.y += delta * 2.15;
+      spinGroup.rotation.x = Math.sin(elapsed * 0.95) * 0.16;
 
       const bob = Math.sin(elapsed * 1.5) * 0.045;
       parallaxGroup.position.y = bob;
