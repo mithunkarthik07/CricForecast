@@ -55,10 +55,10 @@ const ACCORDION_ITEMS: AccordionItem[] = [
   },
   {
     id: "performance",
-    tag: "Model Credibility",
+    tag: "Model Accuracy",
     title: "Model Performance",
     description:
-      "Audit chronological validation (16.00 MAE) and single-shot 2026 held-out testing (18.15 MAE) against traditional run rate.",
+      "Compare chronological validation (16.00 runs MAE) and 2026 evaluation (18.15 runs MAE) against traditional run rate.",
     image: "images/accordion-performance.webp",
     targetPage: "performance",
     ctaLabel: "View Evaluation Metrics",
@@ -87,11 +87,11 @@ export function ImageAccordion({ onNavigate }: ImageAccordionProps) {
     <section className="home-section" aria-labelledby="accordion-heading">
       <div className="container">
         <div className="section-intro">
-          <span className="eyebrow">Intelligence Modules</span>
-          <h2 id="accordion-heading">Explore the analytics behind every forecast</h2>
+          <span className="editorial-kicker">Explore Cricket Analytics</span>
+          <h2 id="accordion-heading">Five lenses on an IPL first innings</h2>
           <p className="muted">
-            Hover or focus any module to inspect how CricForecast organizes team, venue, batter, and
-            model intelligence.
+            Select a category to jump straight into historical team trends, venue par scores, live
+            match scenarios, or model benchmarks.
           </p>
         </div>
 

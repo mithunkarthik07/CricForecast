@@ -11,12 +11,11 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
 
   if (points.length === 0) {
     return (
-      <div className="empty-state-chart" role="status" data-testid="timeline-empty">
-        <LineChart size={22} className="empty-chart-icon" aria-hidden="true" />
+      <div className="empty-state-chart-clean" role="status" data-testid="timeline-empty">
+        <LineChart size={20} className="empty-chart-icon" aria-hidden="true" />
         <p>
-          No over predictions recorded for this match yet. Click <strong>Predict Final Score</strong>{" "}
-          to plot your first over, then update <strong>Overs Completed</strong> &amp;{" "}
-          <strong>Current Score</strong> for a later over to draw the progression line.
+          Submit any over to plot the opening point, then step forward through later overs to trace
+          the forecast curve.
         </p>
       </div>
     );

@@ -19,21 +19,21 @@ interface ParticleItem {
 const STAGES = [
   {
     id: 0,
-    tag: "01 · Physical Match State",
-    title: "Every delivery shifts the innings balance.",
-    desc: "Live overs, wickets in hand, current scoring tempo, and crease stability set the physical boundary conditions.",
+    tag: "01 · Match Situation",
+    title: "The live crease sets the state.",
+    desc: "Current score, overs completed, wickets lost, and the two active batters define what remains in the innings.",
   },
   {
     id: 1,
-    tag: "02 · Historical Disintegration",
-    title: "Match context dissolves into 14 calibrated signals.",
-    desc: "Team remaining-run priors, venue conditional scoring, partnership stability, and depth interactions calibrate momentum.",
+    tag: "02 · Historical Performance",
+    title: "Past innings give context to the numbers.",
+    desc: "Venue scoring trends, batting depth, bowling containment, and batter tempo replace guesswork with historical rates.",
   },
   {
     id: 2,
-    tag: "03 · Live ML Trajectory",
-    title: "Particles converge into a calibrated forecast.",
-    desc: "Our Ridge + XGBoost residual pipeline separates true acceleration from short-term run-rate noise across all 19 overs.",
+    tag: "03 · Score Prediction",
+    title: "The forecast settles on an innings curve.",
+    desc: "Instead of simply scaling the current run rate, the model maps realistic acceleration across the remaining overs.",
   },
 ];
 
@@ -220,25 +220,40 @@ export default function ParticleTransition() {
       const scaleX = w * 0.68;
       const scaleY = h * 0.72;
 
-      // Subtle coordinate grid + converged lines fade in during stage 2
+      // Subtle coordinate grid, axis ticks + converged curves fade in cleanly
+      if (p > 0.25) {
+        const phaseLabelAlpha = clamp01(1 - Math.abs(p - 0.5) * 2.5) * 0.55;
+        if (phaseLabelAlpha > 0.04) {
+          ctx.fillStyle = `rgba(148, 163, 184, ${phaseLabelAlpha})`;
+          ctx.font = "600 11px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("MATCH SITUATION  ->  HISTORICAL ANALYSIS  ->  FINAL SCORE", cx, h - 18);
+        }
+      }
+
       if (p > 0.55) {
-        const gridAlpha = clamp01((p - 0.55) / 0.35) * 0.45;
+        const gridAlpha = clamp01((p - 0.55) / 0.35) * 0.5;
         ctx.strokeStyle = `rgba(36, 48, 68, ${gridAlpha})`;
         ctx.lineWidth = 1;
-        for (let row = 0; row < 4; row++) {
-          const gy = h * (0.2 + row * 0.2);
+        ctx.fillStyle = `rgba(148, 163, 184, ${gridAlpha * 1.4})`;
+        ctx.font = "500 11px Inter, sans-serif";
+        ctx.textAlign = "right";
+        const yTicks = [230, 210, 190, 170];
+        for (let row = 0; row < yTicks.length; row++) {
+          const gy = cy + (0.28 - ((yTicks[row] - 165) / 65) * 0.55) * scaleY;
           ctx.beginPath();
-          ctx.moveTo(w * 0.1, gy);
-          ctx.lineTo(w * 0.9, gy);
+          ctx.moveTo(w * 0.12, gy);
+          ctx.lineTo(w * 0.92, gy);
           ctx.stroke();
+          ctx.fillText(String(yTicks[row]), w * 0.1, gy + 4);
         }
         // Actual final score reference dashed line (212)
         const actualY = cy + (0.28 - ((212 - 165) / 65) * 0.55) * scaleY;
         ctx.strokeStyle = `rgba(52, 211, 153, ${gridAlpha * 1.4})`;
         ctx.setLineDash([5, 5]);
         ctx.beginPath();
-        ctx.moveTo(w * 0.1, actualY);
-        ctx.lineTo(w * 0.9, actualY);
+        ctx.moveTo(w * 0.12, actualY);
+        ctx.lineTo(w * 0.92, actualY);
         ctx.stroke();
         ctx.setLineDash([]);
 
@@ -331,11 +346,11 @@ export default function ParticleTransition() {
     >
       <div className="container">
         <div className="section-intro">
-          <span className="eyebrow">Signature Data Pipeline</span>
-          <h2 id="particle-story-heading">From physical deliveries to ML signal</h2>
+          <span className="editorial-kicker">How It Works</span>
+          <h2 id="particle-story-heading">From Every Ball to the Final Score</h2>
           <p className="muted">
-            Scroll through how CricForecast breaks an evolving cricket state into calibrated features
-            and projects a stable final-score curve.
+            See how live match context connects with historical scoring data to build a steadier
+            first-innings projection.
           </p>
         </div>
 
@@ -352,7 +367,7 @@ export default function ParticleTransition() {
                 <span className="dot-lime" /> ML Forecast
               </span>
               <span className="legend-chip">
-                <span className="dot-lavender" /> Run-Rate Baseline
+                <span className="dot-lavender" /> Run-Rate Projection
               </span>
               <span className="legend-chip">
                 <span className="dot-teal" /> Actual Final Score (212)
@@ -368,7 +383,7 @@ export default function ParticleTransition() {
                   key={stage.id}
                   type="button"
                   onClick={() => selectManualStage(stage.id)}
-                  className={`particle-step-card ${isCurrent ? "is-active" : ""}`}
+                  className={`particle-step-row ${isCurrent ? "is-active" : ""}`}
                 >
                   <span className="particle-step-tag">{stage.tag}</span>
                   <h3>{stage.title}</h3>

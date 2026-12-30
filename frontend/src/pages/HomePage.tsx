@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { AnimatedCounter } from "../components/AnimatedCounter";
+import { SeamDivider } from "../components/CricketMotifs";
 import { ImageAccordion } from "../components/ImageAccordion";
 import { StaticCricketBallSvg } from "../components/StaticCricketBallSvg";
 import { HELD_OUT_2026_RESULTS, VERIFIED_MATCH_REPLAY_1527691 } from "../data/mockData";
@@ -18,22 +19,22 @@ const WORKFLOW_STEPS = [
   {
     num: "01",
     title: "Enter Match Details",
-    body: "Provide the 12 match-state inputs after any completed over (1–19): teams, venue, score, wickets, and active batters.",
+    body: "Set the batting side, bowling attack, venue, score, wickets, overs completed, and the two batters at the crease.",
   },
   {
     num: "02",
     title: "Analyse Historical Data",
-    body: "Time-safe Cricsheet priors compute conditional venue expectations, team scoring depth, and partnership momentum.",
+    body: "Prior IPL innings weight how teams accelerate from similar positions, how grounds play, and how settled batters score.",
   },
   {
     num: "03",
     title: "Generate Prediction",
-    body: "Our hybrid Ridge + XGBoost pipeline predicts remaining runs and outputs an adjusted final first-innings score.",
+    body: "The model estimates how many runs the batting side will add over the remaining balls and projects the final total.",
   },
   {
     num: "04",
     title: "Track Prediction Progression",
-    body: "Log sequential overs during an innings to compare the evolving ML trajectory against naive run-rate projections.",
+    body: "Log predictions after consecutive overs to see how each wicket or surge shifts the forecast compared with run rate.",
   },
 ];
 
@@ -67,15 +68,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            <span className="hero-eyebrow">IPL SCORE PREDICTION</span>
+            <span className="hero-kicker">IPL Score Prediction</span>
             <h1 id="home-heading" className="hero-title">
               Every over.
               <br />
               A smarter <span className="text-lime">prediction.</span>
             </h1>
             <p className="hero-subtitle">
-              Predict the final first-innings score using machine learning, historical cricket data
-              and evolving match conditions.
+              Get a first-innings forecast that considers the match situation, batting strength and
+              historical scoring patterns.
             </p>
 
             <div className="hero-actions">
@@ -98,20 +99,24 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             <div className="hero-proof-strip tabular-nums">
               <div>
-                <span className="proof-label">2026 Held-Out MAE</span>
+                <span className="proof-label">Average Prediction Error</span>
                 <strong className="proof-val text-lime">
                   {HELD_OUT_2026_RESULTS.mlModel.mae} runs
                 </strong>
               </div>
               <div className="proof-divider" aria-hidden="true" />
               <div>
-                <span className="proof-label">vs Run-Rate Baseline</span>
-                <strong className="proof-val">+{HELD_OUT_2026_RESULTS.maeImprovement} runs better</strong>
+                <span className="proof-label">Error Reduction vs Run-Rate</span>
+                <strong className="proof-val">
+                  {HELD_OUT_2026_RESULTS.maeImprovement} runs closer
+                </strong>
               </div>
               <div className="proof-divider" aria-hidden="true" />
               <div>
-                <span className="proof-label">Model Version</span>
-                <strong className="proof-val">{HELD_OUT_2026_RESULTS.productionVersion}</strong>
+                <span className="proof-label">Historical Matches</span>
+                <strong className="proof-val">
+                  {HELD_OUT_2026_RESULTS.archiveMatches.toLocaleString()} IPL matches
+                </strong>
               </div>
             </div>
           </motion.div>
@@ -135,25 +140,22 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </Suspense>
 
       {/* SECTION 3: HOW CRICFORECAST WORKS */}
+      <SeamDivider />
       <section id="how-it-works" className="home-section alt-surface" aria-labelledby="how-heading">
         <div className="container">
           <div className="section-intro">
-            <span className="eyebrow">How CricForecast Works</span>
-            <h2 id="how-heading">Four steps from live crease state to final-score forecast</h2>
+            <span className="editorial-kicker">Inside the Innings</span>
+            <h2 id="how-heading">Four steps from crease state to final-score forecast</h2>
             <p className="muted">
-              Built around strict chronological cutoffs and zero future leakage across every stage.
+              Each prediction uses only prior historical matches so every evaluation mirrors real
+              match-day conditions.
             </p>
           </div>
 
-          <div className="workflow-timeline">
-            {WORKFLOW_STEPS.map((step, idx) => (
-              <article key={step.num} className="workflow-step">
-                <div className="workflow-step-top">
-                  <span className="workflow-step-num tabular-nums">{step.num}</span>
-                  {idx < WORKFLOW_STEPS.length - 1 && (
-                    <span className="workflow-connector" aria-hidden="true" />
-                  )}
-                </div>
+          <div className="workflow-ledger">
+            {WORKFLOW_STEPS.map((step) => (
+              <article key={step.num} className="workflow-ledger-item">
+                <span className="workflow-ledger-num tabular-nums">{step.num}</span>
                 <h3>{step.title}</h3>
                 <p>{step.body}</p>
               </article>
@@ -163,33 +165,33 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* SECTION 4: VERIFIED PREDICTION COMPARISON */}
+      <SeamDivider />
       <section className="home-section" aria-labelledby="comparison-heading">
         <div className="container comparison-split">
           <div className="comparison-narrative">
-            <span className="eyebrow">Verified Held-Out Evaluation Replay</span>
+            <span className="editorial-kicker">2026 Match Study</span>
             <h2 id="comparison-heading">Why run rate alone misreads IPL innings</h2>
             <p className="muted">
               In IPL 2026 Match #{replay.matchId} ({replay.battingTeam} vs {replay.bowlingTeam} at{" "}
-              {replay.venue}, {replay.date}), {replay.battingTeam} reached <strong>{ov12.score}</strong>{" "}
-              after 12 overs and finished on <strong>{replay.actualFinalScore}</strong>. Traditional{" "}
-              <span className="tabular-nums">CRR × 20</span> lagged behind because it ignores 9
-              wickets in hand and late-innings acceleration.
+              {replay.venue}, {replay.date}), {replay.battingTeam} were <strong>{ov12.score}</strong>{" "}
+              after 12 overs before finishing on <strong>{replay.actualFinalScore}</strong>. Simply
+              multiplying current run rate by 20 missed the late surge with nine wickets in hand.
             </p>
 
-            <div className="replay-kpis">
-              <div className="replay-stat">
+            <div className="replay-kpi-strip">
+              <div className="replay-kpi-col">
                 <span className="replay-stat-label">Actual Final Score</span>
                 <strong className="replay-stat-value text-teal tabular-nums">
                   <AnimatedCounter value={replay.actualFinalScore} />
                 </strong>
               </div>
-              <div className="replay-stat highlight">
+              <div className="replay-kpi-col">
                 <span className="replay-stat-label">ML Forecast at Ov 12</span>
                 <strong className="replay-stat-value text-lime tabular-nums">
                   <AnimatedCounter value={ov12.ml} decimals={1} />
                 </strong>
               </div>
-              <div className="replay-stat">
+              <div className="replay-kpi-col">
                 <span className="replay-stat-label">CRR × 20 at Ov 12</span>
                 <strong className="replay-stat-value text-lavender tabular-nums">
                   <AnimatedCounter value={ov12.baseline} decimals={1} />
@@ -198,9 +200,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
 
             <p className="chart-caption">
-              Verified 2026 held-out replay (locked 2023–2025 model): Match MAE{" "}
+              Verified 2026 evaluation replay: Match average error{" "}
               <strong className="tabular-nums">{replay.mlMae.toFixed(2)} runs</strong> vs Run-Rate
-              Baseline <strong className="tabular-nums">{replay.baselineMae.toFixed(2)} runs</strong>.
+              projection <strong className="tabular-nums">{replay.baselineMae.toFixed(2)} runs</strong>.
             </p>
           </div>
 
@@ -285,60 +287,61 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* SECTION 5: PLATFORM STATISTICS */}
+      <SeamDivider />
       <section className="home-section alt-surface" aria-labelledby="stats-heading">
         <div className="container">
           <div className="section-intro">
-            <span className="eyebrow">Verified Project Metrics</span>
-            <h2 id="stats-heading">Engineered on four IPL seasons, tested strictly out-of-sample</h2>
+            <span className="editorial-kicker">CricForecast in Numbers</span>
+            <h2 id="stats-heading">Built on four IPL seasons, tested strictly out-of-sample</h2>
           </div>
 
-          <div className="stats-grid-6">
-            <div className="stat-tile">
-              <span className="stat-label">Cricsheet Historical Archive</span>
+          <div className="stats-ledger">
+            <div className="stats-ledger-item">
+              <span className="stat-label">Historical Matches Available</span>
               <strong className="stat-number">
                 <AnimatedCounter value={HELD_OUT_2026_RESULTS.archiveMatches} />
               </strong>
-              <span className="stat-note">IPL matches (2008–2026) for player &amp; venue priors</span>
+              <span className="stat-note">IPL matches (2008–2026) for player &amp; venue context</span>
             </div>
 
-            <div className="stat-tile">
+            <div className="stats-ledger-item">
               <span className="stat-label">Production Training Matches</span>
               <strong className="stat-number">
                 <AnimatedCounter value={HELD_OUT_2026_RESULTS.refitMatches} />
               </strong>
               <span className="stat-note">
-                Eligible innings across {HELD_OUT_2026_RESULTS.refitRows.toLocaleString()} snapshots
+                Eligible innings across {HELD_OUT_2026_RESULTS.refitRows.toLocaleString()} over snapshots
               </span>
             </div>
 
-            <div className="stat-tile">
-              <span className="stat-label">Modern IPL Seasons</span>
+            <div className="stats-ledger-item">
+              <span className="stat-label">Seasons Covered</span>
               <strong className="stat-number tabular-nums">2023–2026</strong>
               <span className="stat-note">73 (2023), 70 (2024), 72 (2025), 71 (2026)</span>
             </div>
 
-            <div className="stat-tile">
-              <span className="stat-label">2-Fold Validation MAE</span>
+            <div className="stats-ledger-item">
+              <span className="stat-label">Validation MAE</span>
               <strong className="stat-number text-teal">
                 <AnimatedCounter value={16.0} decimals={2} suffix=" runs" />
               </strong>
-              <span className="stat-note">Chronological 2024 &amp; 2025 folds (seed 42)</span>
+              <span className="stat-note">Chronological 2024 &amp; 2025 validation folds</span>
             </div>
 
-            <div className="stat-tile featured">
-              <span className="stat-label">Held-Out 2026 Test MAE</span>
+            <div className="stats-ledger-item">
+              <span className="stat-label">2026 Evaluation MAE</span>
               <strong className="stat-number text-lime">
                 <AnimatedCounter value={HELD_OUT_2026_RESULTS.mlModel.mae} decimals={2} suffix=" runs" />
               </strong>
-              <span className="stat-note">Across {HELD_OUT_2026_RESULTS.testMatches} sealed 2026 matches</span>
+              <span className="stat-note">Across {HELD_OUT_2026_RESULTS.testMatches} out-of-sample 2026 matches</span>
             </div>
 
-            <div className="stat-tile">
-              <span className="stat-label">Error Reduction vs CRR</span>
+            <div className="stats-ledger-item">
+              <span className="stat-label">Improvement vs Run-Rate</span>
               <strong className="stat-number text-positive">
                 +<AnimatedCounter value={HELD_OUT_2026_RESULTS.maeImprovement} decimals={2} suffix=" runs" />
               </strong>
-              <span className="stat-note">Over traditional {HELD_OUT_2026_RESULTS.baseline.mae} baseline MAE</span>
+              <span className="stat-note">Lower average error than {HELD_OUT_2026_RESULTS.baseline.mae} baseline</span>
             </div>
           </div>
         </div>
@@ -356,11 +359,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
         />
         <div className="cta-scrim" aria-hidden="true" />
         <div className="container cta-reveal-inner">
-          <span className="eyebrow">First-Innings Engine · {HELD_OUT_2026_RESULTS.productionVersion}</span>
+          <span className="editorial-kicker">First-Innings Forecasting</span>
           <h2 id="final-cta-heading">Ready to predict the next innings?</h2>
           <p className="muted">
-            Enter the live match state at any completed over and compare the machine-learning
-            projection against the run-rate baseline in real time.
+            Enter a match situation after any completed over and compare the ML projection against the
+            traditional run-rate calculation.
           </p>
           <div className="hero-actions center">
             <button type="button" className="btn-primary" onClick={() => handleGo("predictor")}>
@@ -368,7 +371,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <ArrowRight size={17} aria-hidden="true" />
             </button>
             <button type="button" className="btn-secondary" onClick={() => handleGo("performance")}>
-              Inspect Model Evaluation
+              View Model Performance
             </button>
           </div>
         </div>

@@ -28,7 +28,7 @@ export function MatchScoreboard({ form }: MatchScoreboardProps) {
 
       <div className="scoreboard-content">
         <div className="scoreboard-top-strip">
-          <span className="manual-match-pill">Manual Match</span>
+          <span className="manual-match-tag">Manual Match</span>
           <span className="scoreboard-venue">
             <MapPin size={13} aria-hidden="true" />
             <span>{formatShortVenue(form.venue)}</span>
@@ -84,16 +84,16 @@ export function MatchScoreboard({ form }: MatchScoreboardProps) {
               <span className="sb-overs-sub">({overs}.0 / 20 ov)</span>
             </div>
 
-            <div className="sb-stat-pills">
-              <div className="sb-stat">
+            <div className="sb-stat-strip">
+              <div className="sb-stat-cell">
                 <span className="sb-stat-label">CRR</span>
                 <strong>{crr.toFixed(2)}</strong>
               </div>
-              <div className="sb-stat">
+              <div className="sb-stat-cell">
                 <span className="sb-stat-label">Balls Left</span>
                 <strong>{ballsLeft}</strong>
               </div>
-              <div className="sb-stat">
+              <div className="sb-stat-cell">
                 <span className="sb-stat-label">Wkts Left</span>
                 <strong>{wicketsInHand}</strong>
               </div>

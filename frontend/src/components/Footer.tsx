@@ -60,12 +60,13 @@ export function Footer({ onNavigate }: FooterProps) {
               </span>
             </div>
             <p className="footer-description">
-              IPL first-innings score prediction engine combining live match state, historical
-              cricket context, and a calibrated Ridge + XGBoost residual model.
+              First-innings IPL score prediction built on live match state, historical scoring
+              context, and transparent model evaluation.
             </p>
-            <div className="footer-badges">
-              <span className="footer-pill">ODC-By 1.0 Data</span>
-              <span className="footer-pill">MIT Source</span>
+            <div className="footer-license-line">
+              <span>ODC-By 1.0 Dataset</span>
+              <span aria-hidden="true">·</span>
+              <span>MIT Source</span>
             </div>
           </div>
 
