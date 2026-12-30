@@ -7,6 +7,7 @@ import { PredictorPage, PredictorTransferState } from "./pages/PredictorPage";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { PageTransition } from "./components/PageTransition";
+import { CricketBatCursor } from "./components/CricketBatCursor";
 import { PageId } from "./types";
 
 export type AnalyticsTabId =
@@ -42,6 +43,7 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <CricketBatCursor />
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>

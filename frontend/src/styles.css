@@ -2589,6 +2589,202 @@ a:hover {
   }
 }
 
+/* ============================================================
+   CUSTOM CRICKET BAT CURSOR & TAP SWING IMPACT FX
+   ============================================================ */
+html.has-bat-cursor,
+html.has-bat-cursor * {
+  cursor: none !important;
+}
+
+.bat-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  overflow: hidden;
+}
+
+.bat-cursor-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  will-change: transform, opacity;
+}
+
+.bat-cursor-wrap.is-visible {
+  opacity: 1;
+}
+
+.bat-cursor-svg {
+  display: block;
+  width: 44px;
+  height: 44px;
+  transform-origin: 34px 35px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+  transition: filter 150ms ease;
+}
+
+.bat-cursor-wrap.is-hovering .bat-cursor-svg {
+  filter: drop-shadow(0 3px 6px rgba(255, 101, 0, 0.45));
+}
+
+.bat-cursor-svg.is-swinging {
+  animation: bat-swing-fallback 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bat-swing-fallback {
+  0% {
+    transform: perspective(120px) rotateZ(0deg) rotateY(0deg) scale(1);
+  }
+  16% {
+    transform: perspective(120px) rotateZ(20deg) rotateY(-18deg) scale(1.04);
+  }
+  44% {
+    transform: perspective(120px) rotateZ(-52deg) rotateY(34deg) translate(-2px, -1px) scale(0.98);
+  }
+  72% {
+    transform: perspective(120px) rotateZ(-20deg) rotateY(14deg) scale(1.02);
+  }
+  100% {
+    transform: perspective(120px) rotateZ(0deg) rotateY(0deg) scale(1);
+  }
+}
+
+.bat-hit-burst {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.bat-swoosh-svg {
+  position: absolute;
+  left: -32px;
+  top: -32px;
+  opacity: 0;
+  animation: bat-swoosh-flash 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes bat-swoosh-flash {
+  0% {
+    opacity: 0;
+    transform: rotate(22deg) scale(0.75);
+  }
+  28% {
+    opacity: 0.95;
+    transform: rotate(-10deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-30deg) scale(1.18);
+  }
+}
+
+.bat-hit-ring {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-orange);
+  animation: bat-ring-pop 340ms ease-out forwards;
+}
+
+@keyframes bat-ring-pop {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+.bat-spark {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-orange);
+  border: 1px solid #111111;
+}
+
+.bat-spark-1 {
+  animation: bat-spark-fly-1 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bat-spark-2 {
+  background: #ffffff;
+  animation: bat-spark-fly-2 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bat-spark-3 {
+  width: 5px;
+  height: 5px;
+  animation: bat-spark-fly-3 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.bat-spark-4 {
+  width: 4px;
+  height: 4px;
+  animation: bat-spark-fly-4 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes bat-spark-fly-1 {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-22px, -16px) scale(0.35);
+  }
+}
+
+@keyframes bat-spark-fly-2 {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-26px, 6px) scale(0.3);
+  }
+}
+
+@keyframes bat-spark-fly-3 {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(6px, -24px) scale(0.35);
+  }
+}
+
+@keyframes bat-spark-fly-4 {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-10px, 22px) scale(0.3);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
