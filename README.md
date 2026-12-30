@@ -23,6 +23,14 @@ source .venv/bin/activate
 # 3. Install pinned Python dependencies
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+
+# 4. Run the FastAPI backend (http://127.0.0.1:8000)
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+# 5. Run the React + Vite frontend (http://localhost:5173)
+cd frontend
+npm ci
+VITE_API_BASE_URL=http://127.0.0.1:8000 npm run dev
 ```
 
 ## Raw Dataset Files (Tracked)
@@ -49,6 +57,9 @@ python ci/check_archive.py
 
 # Tests
 python -m pytest -v --tb=short --strict-markers
+
+# Frontend tests & production build
+cd frontend && npm test && npm run build
 
 # Merge gate (raw ZIP SHA-256, exact counts, tracked-file policy)
 python ci/check_merge_gate.py
