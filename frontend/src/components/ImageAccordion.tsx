@@ -87,11 +87,11 @@ export function ImageAccordion({ onNavigate }: ImageAccordionProps) {
     <section className="home-section" aria-labelledby="accordion-heading">
       <div className="container">
         <div className="section-intro">
-          <span className="editorial-kicker">Explore Cricket Analytics</span>
+          <span className="editorial-kicker">Analytics explorer</span>
           <h2 id="accordion-heading">Five lenses on an IPL first innings</h2>
           <p className="muted">
-            Select a category to jump straight into historical team trends, venue par scores, live
-            match scenarios, or model benchmarks.
+            Select a module to jump straight into batting trends, venue profiles, live match
+            situations, or model benchmarks.
           </p>
         </div>
 

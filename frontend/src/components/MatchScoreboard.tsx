@@ -15,17 +15,8 @@ export function MatchScoreboard({ form }: MatchScoreboardProps) {
   const crr = score / overs;
   const ballsLeft = Math.max(0, (20 - overs) * 6);
   const wicketsInHand = Math.max(0, 10 - wickets);
-  const baseUrl = import.meta.env.BASE_URL || "/";
-
   return (
     <div className="scoreboard-banner" role="region" aria-label="Match scoreboard summary">
-      <div
-        className="scoreboard-stadium-layer"
-        aria-hidden="true"
-        style={{ backgroundImage: `url(${baseUrl}images/stadium-hero.webp)` }}
-      />
-      <div className="scoreboard-overlay" aria-hidden="true" />
-
       <div className="scoreboard-content">
         <div className="scoreboard-top-strip">
           <span className="manual-match-tag">Manual Match</span>

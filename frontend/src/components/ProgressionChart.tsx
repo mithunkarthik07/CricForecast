@@ -64,12 +64,12 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
     <div className="chart-wrap">
       <div className="chart-legend" aria-label="Chart legend">
         <span className="legend-item">
-          <span className="dot-lime" aria-hidden="true" />
-          ML Predicted Total (solid)
+          <span className="dot-orange" aria-hidden="true" />
+          CricForecast Prediction (solid)
         </span>
         <span className="legend-item">
-          <span className="dot-lavender" aria-hidden="true" />
-          Traditional Projection (dashed)
+          <span className="dot-muted" aria-hidden="true" />
+          Run-Rate Projection (dashed)
         </span>
       </div>
 
@@ -116,7 +116,7 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
                 y1={cyMl}
                 x2={cx}
                 y2={cyMl}
-                stroke="#C5FF35"
+                stroke="#FF6500"
                 strokeOpacity={0.45}
                 strokeDasharray="4 4"
               />
@@ -125,7 +125,7 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
                 y1={cyMl}
                 x2={cx}
                 y2={height - padBottom}
-                stroke="#C5FF35"
+                stroke="#FF6500"
                 strokeOpacity={0.35}
                 strokeDasharray="4 4"
               />
@@ -134,8 +134,8 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
                 y1={cyRr}
                 x2={cx}
                 y2={cyRr}
-                stroke="#A78BFA"
-                strokeOpacity={0.4}
+                stroke="#FAFAFA"
+                strokeOpacity={0.35}
                 strokeDasharray="4 4"
               />
             </g>
@@ -171,21 +171,21 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
                     x={cx + 10}
                     y={cyMl + 4}
                     className="chart-axis-text"
-                    style={{ fill: "#C5FF35", fontWeight: 700 }}
+                    style={{ fill: "#FF6500", fontWeight: 700 }}
                   >
-                    ML {Math.round(p.predicted_final_score)}
+                    CF {Math.round(p.predicted_final_score)}
                   </text>
                   <text
                     x={cx + 10}
                     y={cyRr + 4}
                     className="chart-axis-text"
-                    style={{ fill: "#A78BFA", fontWeight: 600 }}
+                    style={{ fill: "#A3A3A3", fontWeight: 600 }}
                   >
                     CRR {Math.round(p.run_rate_projection)}
                   </text>
                 </>
               )}
-              <title>{`Over ${p.overs_completed}: ML ${Math.round(p.predicted_final_score)} vs CRR ${Math.round(p.run_rate_projection)}`}</title>
+              <title>{`Over ${p.overs_completed}: CricForecast ${Math.round(p.predicted_final_score)} vs CRR ${Math.round(p.run_rate_projection)}`}</title>
             </g>
           );
         })}
@@ -196,15 +196,15 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
           <strong>
             Over {activePoint.overs_completed} ({activePoint.current_score}/{activePoint.wickets_lost})
           </strong>
-          <span className="text-lime">
-            ML: {Math.round(activePoint.predicted_final_score)}
+          <span className="text-orange">
+            CF: {Math.round(activePoint.predicted_final_score)}
           </span>
-          <span className="text-lavender">
+          <span className="text-muted-val">
             CRR: {Math.round(activePoint.run_rate_projection)}
           </span>
           {points.length === 1 && (
             <span className="muted">
-              · Predict one more over to connect the trend line
+              · Predict another over to draw the trajectory
             </span>
           )}
         </div>

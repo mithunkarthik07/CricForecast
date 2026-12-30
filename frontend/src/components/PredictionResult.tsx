@@ -8,6 +8,7 @@ interface PredictionResultProps {
   loading: boolean;
   isStale: boolean;
   liveRunRateProjection: number | null;
+  submittedOvers: number;
 }
 
 export function PredictionResult({
@@ -15,6 +16,7 @@ export function PredictionResult({
   loading,
   isStale,
   liveRunRateProjection,
+  submittedOvers,
 }: PredictionResultProps) {
   if (loading) {
     return (
@@ -30,21 +32,21 @@ export function PredictionResult({
       <div className="prediction-prestate" data-testid="prediction-empty">
         <div className="prestate-top">
           <div>
-            <span className="editorial-kicker">First-Innings Forecast</span>
-            <p className="prestate-headline">Ready to compute predicted final score</p>
+            <span className="editorial-kicker">First-innings forecast</span>
+            <p className="prestate-headline">Submit match state to predict final score</p>
           </div>
           {liveRunRateProjection !== null && (
             <div className="prestate-rr-live tabular-nums">
-              <span className="submetric-label">Traditional Projection (CRR × 20)</span>
-              <strong className="submetric-val text-lavender">
+              <span className="submetric-label">Run-rate projection (CRR × 20)</span>
+              <strong className="submetric-val">
                 {Math.round(liveRunRateProjection)}
               </strong>
             </div>
           )}
         </div>
         <p className="muted prestate-note">
-          Click <strong>Predict Final Score</strong> to run the model and compare expected
-          remaining runs against the run-rate pace.
+          Click <strong>Predict Final Score</strong> to project remaining runs and compare against
+          current run-rate pace.
         </p>
       </div>
     );
@@ -52,6 +54,8 @@ export function PredictionResult({
 
   const diff = result.predicted_final_score - result.run_rate_projection;
   const isPositive = diff >= 0;
+  const remainingOvers = Math.max(1, 20 - Math.max(1, Math.min(19, submittedOvers)));
+  const remainingRunRate = Math.max(0, result.predicted_remaining_runs) / remainingOvers;
 
   return (
     <div
@@ -61,8 +65,11 @@ export function PredictionResult({
     >
       <div className="results-header">
         <div>
-          <span className="editorial-kicker">Predicted Final Score</span>
-          <strong className="hero-predicted-number tabular-nums" data-testid="predicted-total">
+          <span className="editorial-kicker">Predicted final score</span>
+          <strong
+            className="hero-predicted-number text-orange tabular-nums"
+            data-testid="predicted-total"
+          >
             <AnimatedCounter value={Math.round(result.predicted_final_score)} durationMs={450} />
           </strong>
         </div>
@@ -81,25 +88,25 @@ export function PredictionResult({
         </div>
       )}
 
-      <div className="prediction-substrip tabular-nums">
+      <div className="prediction-substrip-4 tabular-nums">
         <div className="submetric-cell">
-          <span className="submetric-label">Predicted Remaining Runs</span>
-          <strong className="submetric-val text-teal" data-testid="predicted-remaining">
+          <span className="submetric-label">Remaining runs</span>
+          <strong className="submetric-val" data-testid="predicted-remaining">
             +{Math.round(result.predicted_remaining_runs)}
           </strong>
         </div>
 
         <div className="submetric-cell">
-          <span className="submetric-label">Traditional Projection (CRR × 20)</span>
-          <strong className="submetric-val text-lavender" data-testid="run-rate-projection">
+          <span className="submetric-label">Run-rate projection</span>
+          <strong className="submetric-val" data-testid="run-rate-projection">
             {Math.round(result.run_rate_projection)}
           </strong>
         </div>
 
         <div className="submetric-cell">
-          <span className="submetric-label">Difference vs Projection</span>
+          <span className="submetric-label">Difference</span>
           <strong
-            className={`submetric-val ${isPositive ? "text-positive" : "text-negative"}`}
+            className={`submetric-val ${isPositive ? "text-orange" : "text-muted-val"}`}
             data-testid="projection-diff"
           >
             {isPositive ? (
@@ -108,6 +115,13 @@ export function PredictionResult({
               <TrendingDown size={15} aria-hidden="true" />
             )}
             <span>{isPositive ? `+${diff.toFixed(1)} runs` : `${diff.toFixed(1)} runs`}</span>
+          </strong>
+        </div>
+
+        <div className="submetric-cell">
+          <span className="submetric-label">Projected rem. rate</span>
+          <strong className="submetric-val" data-testid="projected-rem-rate">
+            {remainingRunRate.toFixed(2)} RPO
           </strong>
         </div>
       </div>

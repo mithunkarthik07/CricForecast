@@ -96,6 +96,19 @@ function createLeatherTextures(): {
   ctx.fillStyle = troughGrad;
   ctx.fillRect(0, seamY - 34, width, 68);
 
+  // Subtle debossed /// CF leather stamp matching studio ball aesthetic
+  ctx.save();
+  ctx.globalAlpha = 0.24;
+  ctx.fillStyle = "#3f3a34";
+  ctx.translate(width * 0.62, seamY + 95);
+  ctx.transform(1, 0, -0.24, 1, 0, 0);
+  ctx.fillRect(0, 0, 7, 26);
+  ctx.fillRect(12, 0, 7, 26);
+  ctx.fillRect(24, 0, 7, 26);
+  ctx.font = "700 28px 'Space Grotesk', sans-serif";
+  ctx.fillText("CF", 40, 24);
+  ctx.restore();
+
   // Subtle inner leather join crease
   ctx.strokeStyle = "rgba(110, 104, 92, 0.22)";
   ctx.lineWidth = 2;
@@ -127,22 +140,22 @@ function createLeatherTextures(): {
   return { map, bumpMap, roughnessMap };
 }
 
-function buildStadiumEnvTexture(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
+function buildStudioEnvTexture(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x0b121e);
+  envScene.background = new THREE.Color(0x080808);
 
-  // Cool white stadium floodlight towers for clean crisp leather specular highlights
-  const floodMat = new THREE.MeshBasicMaterial({ color: 0xf8fbff });
-  const floodSoftMat = new THREE.MeshBasicMaterial({ color: 0xcbe0f5 });
-  const bankGeo = new THREE.PlaneGeometry(4.4, 2.5);
+  // Neutral top studio softboxes for crisp white leather specular contrast
+  const floodMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const warmBounceMat = new THREE.MeshBasicMaterial({ color: 0xff7a22 });
+  const bankGeo = new THREE.PlaneGeometry(4.6, 2.6);
   const bankPositions: [number, number, number, THREE.Material][] = [
-    [6.5, 6.4, 5.5, floodMat],
-    [-6.2, 5.8, 5.0, floodMat],
-    [0.5, 7.2, -5.5, floodSoftMat],
-    [-5.8, 4.8, -5.2, floodSoftMat],
+    [5.8, 6.2, 5.2, floodMat],
+    [-5.5, 5.4, 4.8, floodMat],
+    [4.8, -3.4, -2.5, warmBounceMat],
+    [-5.4, 3.8, -4.8, warmBounceMat],
   ];
   for (const [x, y, z, mat] of bankPositions) {
     const mesh = new THREE.Mesh(bankGeo, mat);
@@ -151,9 +164,8 @@ function buildStadiumEnvTexture(renderer: THREE.WebGLRenderer): THREE.WebGLRende
     envScene.add(mesh);
   }
 
-  // Soft neutral-cool floor bounce (avoids artificial green smudge on bottom)
   const floorGeo = new THREE.PlaneGeometry(24, 24);
-  const floorMat = new THREE.MeshBasicMaterial({ color: 0x162233 });
+  const floorMat = new THREE.MeshBasicMaterial({ color: 0x101010 });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -6;
@@ -163,7 +175,7 @@ function buildStadiumEnvTexture(renderer: THREE.WebGLRenderer): THREE.WebGLRende
 
   bankGeo.dispose();
   floodMat.dispose();
-  floodSoftMat.dispose();
+  warmBounceMat.dispose();
   floorGeo.dispose();
   floorMat.dispose();
   pmrem.dispose();
@@ -219,16 +231,18 @@ function createKookaburraSeam(ballRadius: number): {
 
   // Wider, bolder stitch capsules that read clearly as cricket ball seam threads
   const stitchGeo = new THREE.CapsuleGeometry(0.0155, 0.056, 4, 8);
-  const creamThreadMat = new THREE.MeshStandardMaterial({
-    color: 0xf4efe1,
-    roughness: 0.42,
-    metalness: 0.02,
-  });
-  const blackThreadMat = new THREE.MeshStandardMaterial({
-    color: 0x111827,
-    roughness: 0.46,
-    metalness: 0.05,
-  });
+    const seamRingCountMat = new THREE.Color(0xf6f2ea);
+    void seamRingCountMat;
+    const creamThreadMat = new THREE.MeshStandardMaterial({
+      color: 0xf6f1e6,
+      roughness: 0.44,
+      metalness: 0.02,
+    });
+    const blackThreadMat = new THREE.MeshStandardMaterial({
+      color: 0x9c9284,
+      roughness: 0.48,
+      metalness: 0.04,
+    });
   disposables.push(stitchGeo, creamThreadMat, blackThreadMat);
 
   const creamMesh = new THREE.InstancedMesh(stitchGeo, creamThreadMat, stitchCount * 2);
@@ -333,29 +347,33 @@ export default function CricketBall3D() {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const envRT = buildStadiumEnvTexture(renderer);
+    const envRT = buildStudioEnvTexture(renderer);
     scene.environment = envRT.texture;
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.0, 6.2);
+    camera.position.set(0, 0.0, 6.0);
 
-    // Balanced stadium floodlight lighting (bright crisp top-key + soft dark-navy fill)
-    const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.72);
+    // Dramatic studio lighting with warm orange rim illumination on obsidian black
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x141414, 0.65);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.05);
-    keyLight.position.set(4.6, 5.2, 5.2);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.25);
+    keyLight.position.set(-4.2, 5.4, 5.4);
     scene.add(keyLight);
 
-    const rimCool = new THREE.PointLight(0x94e2d5, 2.2, 16);
-    rimCool.position.set(-4.8, 1.8, -3.2);
-    scene.add(rimCool);
+    const rimOrange = new THREE.PointLight(0xff6500, 5.4, 15);
+    rimOrange.position.set(4.1, -2.6, -2.1);
+    scene.add(rimOrange);
 
-    const bottomFill = new THREE.PointLight(0x475569, 1.1, 12);
-    bottomFill.position.set(0.6, -4.0, 2.4);
+    const backRim = new THREE.PointLight(0xff8533, 2.8, 14);
+    backRim.position.set(3.4, 2.2, -3.5);
+    scene.add(backRim);
+
+    const bottomFill = new THREE.PointLight(0x3a2618, 1.15, 11);
+    bottomFill.position.set(0.2, -4.1, 2.2);
     scene.add(bottomFill);
 
-    const ballRadius = 1.24;
+    const ballRadius = 1.28;
     const { map, bumpMap, roughnessMap } = createLeatherTextures();
     const sphereGeo = new THREE.SphereGeometry(ballRadius, 72, 72);
     const ballMat = new THREE.MeshPhysicalMaterial({
@@ -459,9 +477,9 @@ export default function CricketBall3D() {
       lastTime = now;
       elapsed += delta;
 
-      // Crisp, fast, smooth diagonal delivery spin
-      spinGroup.rotation.y += delta * 2.15;
-      spinGroup.rotation.x = Math.sin(elapsed * 0.95) * 0.16;
+      // Smooth, composed studio rotation matching the reference aesthetic
+      spinGroup.rotation.y += delta * 0.85;
+      spinGroup.rotation.x = Math.sin(elapsed * 0.65) * 0.12;
 
       const bob = Math.sin(elapsed * 1.5) * 0.045;
       parallaxGroup.position.y = bob;

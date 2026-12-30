@@ -45,7 +45,7 @@ export function HorizontalComparisonChart({
                 className={`horiz-bar-fill ${item.selected ? "fill-selected" : ""}`}
                 style={{
                   width: `${pct}%`,
-                  background: item.selected ? "#C5FF35" : item.color || "#00D4AA",
+                  background: item.selected ? "#FF6500" : item.color || "#525252",
                   animationDelay: `${idx * 70}ms`,
                 }}
               />
@@ -90,10 +90,10 @@ export function OverCurveChart({
   const maxY = Math.max(25, Math.ceil((Math.max(...allVals, 30) + 3) / 5) * 5);
 
   const width = 680;
-  const height = 270;
+  const height = 278;
   const padLeft = 44;
   const padRight = 22;
-  const padTop = 20;
+  const padTop = 26;
   const padBottom = 38;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
@@ -102,6 +102,10 @@ export function OverCurveChart({
   const yForVal = (val: number) => padTop + (1 - (val - minY) / (maxY - minY)) * plotH;
 
   const yTicks = [0, Math.round(maxY * 0.33), Math.round(maxY * 0.66), maxY];
+
+  const xPpEnd = xForOver(6);
+  const xMidEnd = xForOver(15);
+  const xDeathEnd = xForOver(19);
 
   return (
     <div className="over-curve-wrap">
@@ -122,6 +126,31 @@ export function OverCurveChart({
 
       <div className="svg-container">
         <svg viewBox={`0 0 ${width} ${height}`} className="over-curve-svg" role="img" aria-label={ariaLabel}>
+          {/* Subtle phase bands: Powerplay 1-6, Middle 7-15, Death 16-19 */}
+          <rect
+            x={padLeft}
+            y={padTop}
+            width={xPpEnd - padLeft}
+            height={plotH}
+            fill="rgba(255, 255, 255, 0.025)"
+          />
+          <rect
+            x={xMidEnd}
+            y={padTop}
+            width={xDeathEnd - xMidEnd}
+            height={plotH}
+            fill="rgba(255, 101, 0, 0.04)"
+          />
+          <text x={(padLeft + xPpEnd) / 2} y={padTop - 8} textAnchor="middle" className="phase-band-label">
+            POWERPLAY (1–6)
+          </text>
+          <text x={(xPpEnd + xMidEnd) / 2} y={padTop - 8} textAnchor="middle" className="phase-band-label">
+            MIDDLE (7–15)
+          </text>
+          <text x={(xMidEnd + xDeathEnd) / 2} y={padTop - 8} textAnchor="middle" className="phase-band-label">
+            DEATH (16–19)
+          </text>
+
           {yTicks.map((t) => {
             const y = yForVal(t);
             return (
@@ -187,7 +216,7 @@ export function OverCurveChart({
                       cy={yForVal(v)}
                       r={isHighlight ? 4.5 : 2.5}
                       fill={s.color}
-                      stroke="#080D16"
+                      stroke="#080808"
                       strokeWidth={1.2}
                     />
                   );
@@ -202,7 +231,7 @@ export function OverCurveChart({
               y1={padTop}
               x2={xForOver(hoveredOver)}
               y2={height - padBottom}
-              stroke="#F8FAFC"
+              stroke="#FAFAFA"
               strokeOpacity={0.35}
               strokeDasharray="3 3"
             />

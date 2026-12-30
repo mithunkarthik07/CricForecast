@@ -436,6 +436,7 @@ export function PredictorPage() {
             loading={loading}
             isStale={isStale}
             liveRunRateProjection={liveRunRateProjection}
+            submittedOvers={lastSubmitted?.overs_completed ?? form.overs_completed}
           />
 
           <div className="progression-section">

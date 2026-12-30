@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Award } from "lucide-react";
+import { Award, ChevronDown } from "lucide-react";
 import { EvaluationApiResponse, fetchEvaluation } from "../api/client";
 import { AnimatedCounter } from "../components/AnimatedCounter";
 import {
@@ -43,8 +43,8 @@ const METRIC_DEFINITIONS = [
     body: "Proportion of target variance explained compared with predicting the average. It is NOT an accuracy percentage, and R² values computed on remaining runs vs final total should not be compared directly.",
   },
   {
-    term: "Chronological Validation vs 2026 Evaluation",
-    body: "All feature and model tuning ran on 2023→2024 and 2023–2024→2025 folds before 2026 was evaluated. The 2026 run measures out-of-sample performance; the production refit uses 2023–2026.",
+    term: "Evaluated 2023–2025 Model vs Production Refit",
+    body: "All tuning and 2026 evaluation used the pipeline frozen on 2023–2025 so 2026 stayed untouched during development. The deployed production artifact refits that same configuration on 2023–2026.",
   },
 ];
 
@@ -78,12 +78,6 @@ export function PerformancePage() {
     typeof testMl?.r2_final_score === "number"
       ? testMl.r2_final_score
       : HELD_OUT_2026_RESULTS.mlModel.r2Total;
-  const heldOutHo = (testMl?.highlight_overs_mae as Record<string, number> | undefined) ?? {
-    "6": HELD_OUT_2026_RESULTS.mlModel.o6Mae,
-    "10": HELD_OUT_2026_RESULTS.mlModel.o10Mae,
-    "15": HELD_OUT_2026_RESULTS.mlModel.o15Mae,
-    "19": HELD_OUT_2026_RESULTS.mlModel.o19Mae,
-  };
   const baseMae =
     typeof testBase?.mae === "number" ? testBase.mae : HELD_OUT_2026_RESULTS.baseline.mae;
   const baseRmse =
@@ -99,6 +93,7 @@ export function PerformancePage() {
   const modelVersionLabel = evalApi?.model_version
     ? `${evalApi.model_version}`
     : HELD_OUT_2026_RESULTS.productionVersion;
+  const maeImprovement = baseMae - heldOutMae;
 
   const valRows: ValidationRow[] = (() => {
     const famMap = evalApi?.validation?.best_by_family;
@@ -185,11 +180,11 @@ export function PerformancePage() {
     <section className="page-section" aria-labelledby="performance-heading">
       <div className="section-header">
         <div>
-          <span className="editorial-kicker">Model Evaluation · {modelVersionLabel}</span>
+          <span className="editorial-kicker">Model evaluation · {modelVersionLabel}</span>
           <h1 id="performance-heading">Model Performance &amp; Validation</h1>
           <p className="muted">
-            Validation (2023–2025) and out-of-sample 2026 evaluation are separated cleanly from the
-            production model refit across all 2023–2026 matches.
+            Validation on 2023–2025 folds and single-shot 2026 evaluation are reported separately
+            from the 2023–2026 production refit.
           </p>
         </div>
         <span className="model-version-caption tabular-nums">
@@ -203,8 +198,8 @@ export function PerformancePage() {
           <div>
             <h2>Locked 2026 Held-Out Test Results</h2>
             <p className="muted">
-              Evaluated once on {testMatches} 2026 matches ({testRows.toLocaleString()} snapshots)
-              with a model trained strictly on 2023–2025.
+              Evaluated on {testMatches} 2026 matches ({testRows.toLocaleString()} snapshots) using
+              the model frozen prior to the 2026 season.
             </p>
           </div>
           <span className="selected-pill">
@@ -219,10 +214,10 @@ export function PerformancePage() {
               2026 Evaluation MAE{" "}
               <MetricTooltip
                 label="MAE"
-                explanation="An MAE of 18.15 runs means the average absolute difference between the predicted and actual final score was 18.15 runs."
+                explanation="Average absolute difference between predicted and actual final score across the 2026 evaluation matches."
               />
             </span>
-            <strong className="perf-big-mae text-lime">{heldOutMae.toFixed(2)} runs</strong>
+            <strong className="perf-big-mae text-orange">{heldOutMae.toFixed(2)} runs</strong>
             <span className="kpi-note">
               RMSE {heldOutRmse.toFixed(2)} · R² (Rem) {heldOutR2Rem.toFixed(3)} · R² (Total){" "}
               {heldOutR2Tot.toFixed(3)}
@@ -231,13 +226,13 @@ export function PerformancePage() {
 
           <div className="perf-hero-col">
             <span className="kpi-label">
-              Chronological Validation MAE{" "}
+              Validation MAE{" "}
               <MetricTooltip
                 label="Chronological Validation"
-                explanation="Mean MAE across 2023→2024 and 2023–2024→2025 validation folds prior to 2026 evaluation."
+                explanation="Mean MAE across 2023→2024 and 2023–2024→2025 folds prior to 2026 evaluation."
               />
             </span>
-            <strong className="kpi-value text-teal">
+            <strong className="kpi-value">
               <AnimatedCounter value={selectedValRow.meanMae} decimals={2} suffix=" runs" />
             </strong>
             <span className="kpi-note">
@@ -247,26 +242,22 @@ export function PerformancePage() {
 
           <div className="perf-hero-col">
             <span className="kpi-label">
-              Traditional Projection MAE{" "}
+              Run-Rate Baseline MAE{" "}
               <MetricTooltip
-                label="Traditional Projection"
-                explanation="Simple current run rate × 20 formula evaluated on the same 2026 match snapshots."
+                label="Run-Rate Projection"
+                explanation="Current run rate × 20 evaluated on identical 2026 snapshots."
               />
             </span>
-            <strong className="kpi-value text-lavender">{baseMae.toFixed(2)} runs</strong>
+            <strong className="kpi-value text-muted-val">{baseMae.toFixed(2)} runs</strong>
             <span className="kpi-note">
               RMSE {baseRmse.toFixed(2)} · R² (Total) {baseR2Total.toFixed(3)}
             </span>
           </div>
 
           <div className="perf-hero-col">
-            <span className="kpi-label">Key Over Errors (2026)</span>
-            <strong className="kpi-value">
-              O6: {Number(heldOutHo["6"]).toFixed(2)} · O15: {Number(heldOutHo["15"]).toFixed(2)}
-            </strong>
-            <span className="kpi-note">
-              O10: {Number(heldOutHo["10"]).toFixed(2)} · O19: {Number(heldOutHo["19"]).toFixed(2)}
-            </span>
+            <span className="kpi-label">Improvement vs Baseline</span>
+            <strong className="kpi-value text-orange">+{maeImprovement.toFixed(2)} runs</strong>
+            <span className="kpi-note">Lower average error on 2026 evaluation</span>
           </div>
         </div>
 
@@ -277,7 +268,7 @@ export function PerformancePage() {
                 {ph.label} ({ph.rows} snapshots)
               </span>
               <div className="phase-compare-vals">
-                <strong className="text-lime">ML: {ph.mlMae.toFixed(2)} MAE</strong>
+                <strong className="text-orange">ML: {ph.mlMae.toFixed(2)} MAE</strong>
                 <span className="muted">vs Run Rate {ph.baselineMae.toFixed(2)}</span>
               </div>
             </div>
@@ -291,10 +282,10 @@ export function PerformancePage() {
       <article className="editorial-block">
         <div className="section-subhead">
           <div>
-            <h2>Algorithm Comparison (Chronological Validation)</h2>
+            <h2>Algorithm comparison (chronological validation)</h2>
             <p className="muted">
-              Lower MAE represents closer score predictions. Every trained model performed best with
-              the curated 14-feature set.
+              Lower MAE represents closer score predictions. Every trained family selected the curated
+              14-feature set on validation folds.
             </p>
           </div>
         </div>
@@ -306,7 +297,7 @@ export function PerformancePage() {
             subtitle: STAGE_LABELS[r.stage] ?? r.stage,
             value: r.meanMae,
             selected: r.selected,
-            color: r.stage === "none" ? "#A78BFA" : "#00D4AA",
+            color: r.stage === "none" ? "#737373" : "#525252",
           }))}
         />
 
@@ -350,14 +341,14 @@ export function PerformancePage() {
 
       <SeamDivider />
 
-      {/* Section 3: Over-Wise Model Performance */}
+      {/* Section 3: Over-Wise Prediction Error */}
       <article className="editorial-block">
         <div className="section-subhead">
           <div>
-            <h2>Over-Wise Prediction Error (Overs 1–19)</h2>
+            <h2>Over-wise prediction error (overs 1–19)</h2>
             <p className="muted">
-              Hover or focus any completed over to compare error convergence between the ML model and
-              run rate.
+              Switch between 2026 evaluation and 2023–2025 validation, or hover any over across Powerplay,
+              Middle, and Death overs.
             </p>
           </div>
           <div className="segmented-toggle" role="group" aria-label="Evaluation scope">
@@ -386,12 +377,12 @@ export function PerformancePage() {
                 curveScope === "test_2026"
                   ? "XGBoost (2026 Evaluation MAE)"
                   : "XGBoost (2-Fold Validation MAE)",
-              color: "#C5FF35",
+              color: "#FF6500",
               values: curveScope === "test_2026" ? mlTestOverMap : valMlOverMap,
             },
             {
-              label: "Traditional Projection (CRR × 20)",
-              color: "#A78BFA",
+              label: "Run-Rate Baseline (CRR × 20)",
+              color: "#FAFAFA",
               dashed: true,
               values: curveScope === "test_2026" ? baseTestOverMap : valBaseOverMap,
             },
@@ -401,15 +392,18 @@ export function PerformancePage() {
 
       <SeamDivider />
 
-      {/* Section 4: Metric Definitions */}
+      {/* Section 4: Expandable Metric Definitions */}
       <article className="editorial-block">
-        <h2>Understanding the Metrics</h2>
-        <div className="editorial-defs-grid">
-          {METRIC_DEFINITIONS.map((def) => (
-            <div key={def.term} className="editorial-def-item">
-              <h3>{def.term}</h3>
+        <h2>Metric definitions &amp; methodology notes</h2>
+        <div className="metric-accordion-list">
+          {METRIC_DEFINITIONS.map((def, idx) => (
+            <details key={def.term} className="metric-disclosure" open={idx === 0}>
+              <summary>
+                <span>{def.term}</span>
+                <ChevronDown size={16} className="disclosure-chevron" aria-hidden="true" />
+              </summary>
               <p className="muted">{def.body}</p>
-            </div>
+            </details>
           ))}
         </div>
       </article>

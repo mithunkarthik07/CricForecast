@@ -12,6 +12,9 @@ describe("CricForecast Frontend", () => {
     expect(
       screen.getByRole("heading", { name: /Every over\./i })
     ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /Demo forecast scoreboard/i })).toHaveTextContent(
+      "RCB vs CSK"
+    );
     expect(screen.getAllByText(/Cricsheet/i).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: "Analytics" }));
@@ -55,6 +58,7 @@ describe("CricForecast Frontend", () => {
       expect(screen.getByTestId("prediction-results")).toBeInTheDocument();
     });
     expect(screen.getByTestId("run-rate-projection")).toHaveTextContent("200");
+    expect(screen.getByTestId("projected-rem-rate")).toHaveTextContent(/RPO/i);
     expect(screen.getByTestId("chart-point-15")).toBeInTheDocument();
     expect(screen.queryByTestId("chart-point-16")).not.toBeInTheDocument();
 

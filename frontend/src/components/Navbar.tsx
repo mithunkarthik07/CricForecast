@@ -22,7 +22,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -56,10 +56,8 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
           onClick={() => handleNav("home")}
           aria-label="CricForecast Home"
         >
-          <CricLogo size={34} />
-          <span className="brand-wordmark">
-            Cric<span className="brand-accent">Forecast</span>
-          </span>
+          <CricLogo size={32} />
+          <span className="brand-wordmark">CricForecast</span>
         </button>
 
         <nav className="desktop-nav" aria-label="Primary navigation">
@@ -90,17 +88,15 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
         </nav>
 
         <div className="header-actions">
-          {currentPage !== "predictor" && (
-            <button
-              type="button"
-              className="btn-nav-cta"
-              onClick={() => handleNav("predictor")}
-              aria-label="Start live match prediction"
-            >
-              <span>Start Prediction</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn-nav-outline"
+            onClick={() => handleNav("predictor")}
+            aria-label="Open predictor"
+          >
+            <span>Open predictor</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </button>
 
           <button
             type="button"
@@ -134,15 +130,14 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
               );
             })}
           </ul>
-          {currentPage !== "predictor" && (
-            <button
-              type="button"
-              className="btn-primary mobile-drawer-cta"
-              onClick={() => handleNav("predictor")}
-            >
-              Start Prediction
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn-primary mobile-drawer-cta"
+            onClick={() => handleNav("predictor")}
+          >
+            <span>Open predictor</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </button>
         </div>
       )}
     </header>
