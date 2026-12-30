@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { GitBranch, ExternalLink } from "lucide-react";
+import { ArrowUp, ExternalLink, GitBranch } from "lucide-react";
 import { PageId } from "../types";
 import { CricLogo } from "./CricLogo";
 import { NAV_ITEMS } from "./Navbar";
@@ -30,8 +30,6 @@ export function Footer({ onNavigate }: FooterProps) {
     return () => observer.disconnect();
   }, []);
 
-  const baseUrl = import.meta.env.BASE_URL || "/";
-
   const handleLinkNav = (id: PageId) => {
     onNavigate(id);
     if (typeof window !== "undefined") {
@@ -41,42 +39,38 @@ export function Footer({ onNavigate }: FooterProps) {
 
   return (
     <footer ref={footerRef} className={`site-footer ${revealed ? "footer-revealed" : ""}`}>
-      <div
-        className="footer-stadium-bg"
-        aria-hidden="true"
-        style={{ backgroundImage: `url(${baseUrl}images/stadium-hero.webp)` }}
-      />
-      <div className="footer-watermark" aria-hidden="true">
-        CricForecast
-      </div>
-
-      <div className="footer-glass-surface">
-        <div className="footer-inner-grid">
-          <div className="footer-brand-col">
-            <div className="footer-brand-row">
-              <CricLogo size={32} />
-              <span className="footer-brand-title">
-                Cric<span className="brand-accent">Forecast</span>
-              </span>
+      <div className="footer-inner">
+        <div className="footer-top-row">
+          <div className="footer-brand-block">
+            <div className="footer-brand-lockup">
+              <CricLogo size={36} />
+              <span className="footer-big-wordmark">CricForecast</span>
             </div>
-            <p className="footer-description">
-              IPL first-innings score prediction engine combining live match state, historical
-              cricket context, and a calibrated Ridge + XGBoost residual model.
+            <p className="footer-tagline">
+              Independent IPL first-innings score prediction built on historical Cricsheet data and
+              transparent machine learning evaluation.
             </p>
-            <div className="footer-badges">
-              <span className="footer-pill">ODC-By 1.0 Data</span>
-              <span className="footer-pill">MIT Source</span>
-            </div>
           </div>
 
-          <div className="footer-links-col">
-            <h2 className="footer-col-heading">Explore</h2>
-            <ul className="footer-nav-list">
+          <button
+            type="button"
+            className="btn-back-top"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            aria-label="Back to top"
+          >
+            <span>Back to top</span>
+            <ArrowUp size={15} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="footer-columns">
+          <div>
+            <h2 className="footer-heading">Pages</h2>
+            <ul className="footer-links">
               {NAV_ITEMS.map((item) => (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className="footer-link-btn"
                     onClick={(e) => {
                       e.preventDefault();
                       handleLinkNav(item.id);
@@ -89,14 +83,10 @@ export function Footer({ onNavigate }: FooterProps) {
             </ul>
           </div>
 
-          <div className="footer-meta-col">
-            <h2 className="footer-col-heading">Project &amp; Attribution</h2>
-            <p className="footer-meta-line">
-              Built by <strong>Mithun Karthik</strong> (ML, UI/UX, Backend) &amp;{" "}
-              <strong>Vignesh</strong> (Data, Features, Frontend).
-            </p>
-            <p className="footer-meta-line">
-              Data sourced from{" "}
+          <div>
+            <h2 className="footer-heading">Source &amp; License</h2>
+            <p className="footer-copy">
+              Match records from{" "}
               <a href="https://cricsheet.org/downloads/" target="_blank" rel="noreferrer">
                 Cricsheet <ExternalLink size={12} aria-hidden="true" />
               </a>{" "}
@@ -108,18 +98,36 @@ export function Footer({ onNavigate }: FooterProps) {
               >
                 ODC-By 1.0
               </a>
-              .
+              . Application source code licensed under MIT.
             </p>
             <a
-              className="footer-repo-link"
               href="https://github.com/mithunkarthik07/CricForecast"
               target="_blank"
               rel="noreferrer"
+              className="footer-github-link"
             >
-              <GitBranch size={16} aria-hidden="true" />
+              <GitBranch size={14} aria-hidden="true" />
               <span>GitHub Repository</span>
             </a>
           </div>
+
+          <div>
+            <h2 className="footer-heading">Contributors</h2>
+            <p className="footer-copy">
+              <strong>Mithun Karthik</strong> — Machine Learning, UI/UX, Backend
+            </p>
+            <p className="footer-copy">
+              <strong>Vignesh</strong> — Data Engineering, Features, Frontend
+            </p>
+          </div>
+        </div>
+
+        <div className="footer-bottom-bar">
+          <span>
+            Independent academic &amp; open-source project. Not affiliated with the IPL, BCCI, or
+            any franchise.
+          </span>
+          <span className="tabular-nums">CricForecast · v1.3.0</span>
         </div>
       </div>
     </footer>

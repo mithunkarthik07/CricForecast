@@ -1,75 +1,75 @@
 import { KeyboardEvent, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { AnalyticsTabId } from "../App";
 import { PageId } from "../types";
 
 export interface AccordionItem {
   id: string;
-  tag: string;
   title: string;
   description: string;
   image: string;
   targetPage: PageId;
+  analyticsTab?: AnalyticsTabId;
   ctaLabel: string;
 }
 
 const ACCORDION_ITEMS: AccordionItem[] = [
   {
     id: "batting",
-    tag: "Batting Intelligence",
     title: "Batting Performance",
     description:
-      "Track crease run rates, boundary pressure, and active partnership tempo across powerplay, middle, and death overs.",
+      "Compare team first-innings averages, scoring trends across 2023–2025, and featured batter strike rates.",
     image: "images/accordion-batting.webp",
     targetPage: "analytics",
-    ctaLabel: "Inspect Batting Data",
+    analyticsTab: "batters",
+    ctaLabel: "Explore Batting",
   },
   {
     id: "bowling",
-    tag: "Opposition Control",
     title: "Bowling Performance",
     description:
-      "Measure how bowling units contain late acceleration and force wicket clusters between overs 10 and 19.",
+      "Inspect how innings phase run rates and wickets lost constrain scoring from overs 7 through 19.",
     image: "images/accordion-bowling.webp",
     targetPage: "analytics",
-    ctaLabel: "Explore Opposition Stats",
+    analyticsTab: "bowling",
+    ctaLabel: "View Containment",
   },
   {
     id: "venue",
-    tag: "Ground Factors",
     title: "Venue Intelligence",
     description:
-      "Compare high-scoring grounds like Bengaluru & Eden Gardens against tactical surfaces in Chennai & Lucknow.",
+      "Compare high-scoring grounds such as Bengaluru and Kolkata against lower-scoring venues in Chennai and Lucknow.",
     image: "images/accordion-venue.webp",
     targetPage: "analytics",
-    ctaLabel: "Compare IPL Venues",
+    analyticsTab: "venues",
+    ctaLabel: "Compare Venues",
   },
   {
     id: "situations",
-    tag: "Live Match Engine",
     title: "Match Situations",
     description:
-      "Simulate over-end match states from over 1 to 19, including early collapses, set pairs, and unknown incoming batters.",
+      "Enter any completed over from 1 to 19 to see how wickets in hand and set batters shift the final score.",
     image: "images/accordion-situations.webp",
     targetPage: "predictor",
-    ctaLabel: "Launch Score Predictor",
+    ctaLabel: "Open Predictor",
   },
   {
     id: "performance",
-    tag: "Model Credibility",
     title: "Model Performance",
     description:
-      "Audit chronological validation (16.00 MAE) and single-shot 2026 held-out testing (18.15 MAE) against traditional run rate.",
+      "Review chronological validation (16.00 runs MAE) and 2026 evaluation (18.15 runs MAE) against the run-rate baseline.",
     image: "images/accordion-performance.webp",
     targetPage: "performance",
-    ctaLabel: "View Evaluation Metrics",
+    ctaLabel: "Read Evaluation",
   },
 ];
 
 interface ImageAccordionProps {
   onNavigate: (page: PageId) => void;
+  onOpenAnalyticsTab?: (tab: AnalyticsTabId) => void;
 }
 
-export function ImageAccordion({ onNavigate }: ImageAccordionProps) {
+export function ImageAccordion({ onNavigate, onOpenAnalyticsTab }: ImageAccordionProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const baseUrl = import.meta.env.BASE_URL || "/";
 
@@ -83,15 +83,23 @@ export function ImageAccordion({ onNavigate }: ImageAccordionProps) {
     }
   };
 
+  const handleOpen = (item: AccordionItem) => {
+    if (item.targetPage === "analytics" && item.analyticsTab && onOpenAnalyticsTab) {
+      onOpenAnalyticsTab(item.analyticsTab);
+    } else {
+      onNavigate(item.targetPage);
+      if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  };
+
   return (
-    <section className="home-section" aria-labelledby="accordion-heading">
+    <section className="home-band band-offwhite" aria-labelledby="accordion-heading">
       <div className="container">
-        <div className="section-intro">
-          <span className="eyebrow">Intelligence Modules</span>
-          <h2 id="accordion-heading">Explore the analytics behind every forecast</h2>
-          <p className="muted">
-            Hover or focus any module to inspect how CricForecast organizes team, venue, batter, and
-            model intelligence.
+        <div className="section-head-editorial">
+          <span className="kicker-orange">Explore analytics</span>
+          <h2 id="accordion-heading">Five angles on a first innings</h2>
+          <p className="text-muted-dark">
+            Hover, focus, or tap any panel to dive into the data behind each prediction.
           </p>
         </div>
 
@@ -120,7 +128,9 @@ export function ImageAccordion({ onNavigate }: ImageAccordionProps) {
                     aria-expanded={expanded}
                     onClick={() => setActiveIndex(idx)}
                   >
-                    <span className="accordion-tag">{item.tag}</span>
+                    <span className="accordion-num tabular-nums">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
                     <span className="accordion-title">{item.title}</span>
                   </button>
 
@@ -129,13 +139,10 @@ export function ImageAccordion({ onNavigate }: ImageAccordionProps) {
                     <button
                       type="button"
                       className="accordion-cta"
-                      onClick={() => {
-                        onNavigate(item.targetPage);
-                        window.scrollTo({ top: 0, behavior: "auto" });
-                      }}
+                      onClick={() => handleOpen(item)}
                     >
                       <span>{item.ctaLabel}</span>
-                      <ArrowRight size={15} aria-hidden="true" />
+                      <ArrowRight size={14} aria-hidden="true" />
                     </button>
                   </div>
                 </div>

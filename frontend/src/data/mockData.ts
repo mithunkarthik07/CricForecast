@@ -69,6 +69,7 @@ export interface VenueStat {
 
 export interface PlayerStat {
   player: string;
+  canonicalId: string;
   innings: number;
   avgStrikeRate: number;
   boundaryRate: string;
@@ -104,14 +105,14 @@ export const VENUE_ANALYTICS: VenueStat[] = [
 ];
 
 export const PLAYER_ANALYTICS: PlayerStat[] = [
-  { player: "Virat Kohli", innings: 44, avgStrikeRate: 148.2, boundaryRate: "17.9%" },
-  { player: "Suryakumar Yadav", innings: 41, avgStrikeRate: 171.6, boundaryRate: "23.4%" },
-  { player: "Heinrich Klaasen", innings: 38, avgStrikeRate: 174.1, boundaryRate: "22.8%" },
-  { player: "Travis Head", innings: 29, avgStrikeRate: 181.5, boundaryRate: "25.1%" },
-  { player: "Rohit Sharma", innings: 42, avgStrikeRate: 144.8, boundaryRate: "19.2%" },
-  { player: "Shubman Gill", innings: 43, avgStrikeRate: 151.3, boundaryRate: "18.6%" },
-  { player: "Tim David", innings: 33, avgStrikeRate: 165.4, boundaryRate: "21.0%" },
-  { player: "MS Dhoni", innings: 31, avgStrikeRate: 168.9, boundaryRate: "20.5%" },
+  { player: "Virat Kohli", canonicalId: "V Kohli", innings: 44, avgStrikeRate: 148.2, boundaryRate: "17.9%" },
+  { player: "Suryakumar Yadav", canonicalId: "SA Yadav", innings: 41, avgStrikeRate: 171.6, boundaryRate: "23.4%" },
+  { player: "Heinrich Klaasen", canonicalId: "H Klaasen", innings: 38, avgStrikeRate: 174.1, boundaryRate: "22.8%" },
+  { player: "Travis Head", canonicalId: "TM Head", innings: 29, avgStrikeRate: 181.5, boundaryRate: "25.1%" },
+  { player: "Rohit Sharma", canonicalId: "RG Sharma", innings: 42, avgStrikeRate: 144.8, boundaryRate: "19.2%" },
+  { player: "Shubman Gill", canonicalId: "Shubman Gill", innings: 43, avgStrikeRate: 151.3, boundaryRate: "18.6%" },
+  { player: "Tim David", canonicalId: "TH David", innings: 33, avgStrikeRate: 165.4, boundaryRate: "21.0%" },
+  { player: "MS Dhoni", canonicalId: "MS Dhoni", innings: 31, avgStrikeRate: 168.9, boundaryRate: "20.5%" },
 ];
 
 export interface SeasonScoringTrend {

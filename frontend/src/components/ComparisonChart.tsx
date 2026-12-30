@@ -25,39 +25,37 @@ export function HorizontalComparisonChart({
   const computedMax = maxValue ?? Math.max(...items.map((item) => item.value), 1);
 
   return (
-    <div className="horiz-chart" role="region" aria-label={title}>
-      {items.map((item, idx) => {
+    <div className="light-comp-chart" role="region" aria-label={title}>
+      {items.map((item) => {
         const pct = Math.max(4, Math.min(100, (item.value / computedMax) * 100));
         return (
           <div
             key={item.label}
-            className={`horiz-bar-row ${item.selected ? "is-selected" : ""}`}
+            className={`light-comp-row ${item.selected ? "is-selected" : ""}`}
           >
-            <div className="horiz-bar-meta">
-              <span className="horiz-bar-label">
-                {item.label}
-                {item.selected && <span className="selected-pill">Selected</span>}
-              </span>
-              {item.subtitle && <span className="horiz-bar-sub">{item.subtitle}</span>}
+            <div className="light-comp-meta">
+              <span className="light-comp-label">{item.label}</span>
+              {item.subtitle && <span className="light-comp-sub">{item.subtitle}</span>}
             </div>
-            <div className="horiz-bar-track" aria-hidden="true">
+            <div className="light-track" aria-hidden="true">
               <div
-                className={`horiz-bar-fill ${item.selected ? "fill-selected" : ""}`}
+                className="light-fill"
                 style={{
                   width: `${pct}%`,
-                  background: item.selected ? "#C5FF35" : item.color || "#00D4AA",
-                  animationDelay: `${idx * 70}ms`,
+                  backgroundColor: item.selected ? "#FF6500" : item.color || "#303030",
                 }}
               />
             </div>
-            <span className="horiz-bar-value tabular-nums">
+            <strong className="light-comp-val tabular-nums">
               {item.value.toFixed(2)} {item.unit ?? "MAE"}
-            </span>
+            </strong>
           </div>
         );
       })}
       {lowerIsBetter && (
-        <p className="chart-caption">Lower MAE indicates smaller average error in runs.</p>
+        <p className="text-muted-dark comp-caption">
+          Lower MAE means smaller average absolute difference from the actual final score.
+        </p>
       )}
     </div>
   );
@@ -89,45 +87,60 @@ export function OverCurveChart({
   const minY = 0;
   const maxY = Math.max(25, Math.ceil((Math.max(...allVals, 30) + 3) / 5) * 5);
 
-  const width = 680;
-  const height = 270;
-  const padLeft = 44;
-  const padRight = 22;
-  const padTop = 20;
+  const width = 880;
+  const height = 280;
+  const padLeft = 48;
+  const padRight = 24;
+  const padTop = 28;
   const padBottom = 38;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
   const xForOver = (ov: number) => padLeft + ((ov - 1) / 18) * plotW;
   const yForVal = (val: number) => padTop + (1 - (val - minY) / (maxY - minY)) * plotH;
-
   const yTicks = [0, Math.round(maxY * 0.33), Math.round(maxY * 0.66), maxY];
+
+  const xPpEnd = xForOver(6);
+  const xMidEnd = xForOver(15);
+  const xDeathEnd = xForOver(19);
 
   return (
     <div className="over-curve-wrap">
-      <div className="chart-legend">
+      <div className="prog-chart-legend">
         {series.map((s) => (
-          <span key={s.label} className="legend-item">
-            <span
-              className="legend-dot"
+          <span key={s.label}>
+            <i
+              className="legend-swatch-line"
               style={{
-                background: s.dashed ? "transparent" : s.color,
-                border: `2px ${s.dashed ? "dashed" : "solid"} ${s.color}`,
+                borderTop: `2.5px ${s.dashed ? "dashed" : "solid"} ${s.color}`,
               }}
             />
-            <span>{s.label}</span>
+            {s.label}
           </span>
         ))}
       </div>
 
       <div className="svg-container">
-        <svg viewBox={`0 0 ${width} ${height}`} className="over-curve-svg" role="img" aria-label={ariaLabel}>
+        <svg viewBox={`0 0 ${width} ${height}`} className="prog-svg-white" role="img" aria-label={ariaLabel}>
+          <rect x={padLeft} y={padTop} width={xPpEnd - padLeft} height={plotH} fill="rgba(10,10,10,0.03)" />
+          <rect x={xMidEnd} y={padTop} width={xDeathEnd - xMidEnd} height={plotH} fill="rgba(255,101,0,0.05)" />
+
+          <text x={(padLeft + xPpEnd) / 2} y={padTop - 9} textAnchor="middle" className="phase-lbl-light">
+            POWERPLAY (1–6)
+          </text>
+          <text x={(xPpEnd + xMidEnd) / 2} y={padTop - 9} textAnchor="middle" className="phase-lbl-light">
+            MIDDLE (7–15)
+          </text>
+          <text x={(xMidEnd + xDeathEnd) / 2} y={padTop - 9} textAnchor="middle" className="phase-lbl-light">
+            DEATH (16–19)
+          </text>
+
           {yTicks.map((t) => {
             const y = yForVal(t);
             return (
               <g key={t}>
-                <line x1={padLeft} y1={y} x2={width - padRight} y2={y} className="chart-grid" />
-                <text x={padLeft - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
+                <line x1={padLeft} y1={y} x2={width - padRight} y2={y} className="chart-grid-light" />
+                <text x={padLeft - 10} y={y + 4} textAnchor="end" className="chart-axis-light">
                   {t}
                 </text>
               </g>
@@ -141,7 +154,8 @@ export function OverCurveChart({
               y1={padTop}
               x2={xForOver(ov)}
               y2={height - padBottom}
-              className="chart-highlight-guide"
+              stroke="#E2E2E2"
+              strokeDasharray="4 4"
             />
           ))}
 
@@ -151,7 +165,7 @@ export function OverCurveChart({
               x={xForOver(ov)}
               y={height - 12}
               textAnchor="middle"
-              className={`chart-axis-text ${highlightOvers.includes(ov) ? "chart-axis-highlight" : ""}`}
+              className={`chart-axis-light ${highlightOvers.includes(ov) ? "is-hl" : ""}`}
             >
               Ov {ov}
             </text>
@@ -174,21 +188,20 @@ export function OverCurveChart({
                   stroke={s.color}
                   strokeWidth={s.dashed ? 2 : 2.8}
                   strokeDasharray={s.dashed ? "6 5" : undefined}
-                  className="animated-curve-path"
                 />
                 {overs.map((ov) => {
                   const v = s.values[String(ov)];
                   if (!Number.isFinite(v)) return null;
-                  const isHighlight = highlightOvers.includes(ov) || hoveredOver === ov;
+                  const hi = highlightOvers.includes(ov) || hoveredOver === ov;
                   return (
                     <circle
                       key={`${s.label}-${ov}`}
                       cx={xForOver(ov)}
                       cy={yForVal(v)}
-                      r={isHighlight ? 4.5 : 2.5}
+                      r={hi ? 4.5 : 2.5}
                       fill={s.color}
-                      stroke="#080D16"
-                      strokeWidth={1.2}
+                      stroke="#FFFFFF"
+                      strokeWidth={1.3}
                     />
                   );
                 })}
@@ -202,8 +215,8 @@ export function OverCurveChart({
               y1={padTop}
               x2={xForOver(hoveredOver)}
               y2={height - padBottom}
-              stroke="#F8FAFC"
-              strokeOpacity={0.35}
+              stroke="#111111"
+              strokeOpacity={0.28}
               strokeDasharray="3 3"
             />
           )}
@@ -227,12 +240,12 @@ export function OverCurveChart({
         </svg>
 
         {hoveredOver !== null && (
-          <div className="chart-hover-bar tabular-nums" role="status">
+          <div className="prog-tooltip-strip tabular-nums" role="status">
             <strong>Over {hoveredOver}</strong>
             {series.map((s) => {
               const val = s.values[String(hoveredOver)];
               return Number.isFinite(val) ? (
-                <span key={s.label} style={{ color: s.color }}>
+                <span key={s.label} style={{ color: s.color === "#FF6500" ? "#E85A00" : "#303030" }}>
                   {s.label}: {val.toFixed(2)} runs
                 </span>
               ) : null;

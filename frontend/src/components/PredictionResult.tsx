@@ -1,4 +1,4 @@
-import { AlertTriangle, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { AlertTriangle, TrendingDown, TrendingUp } from "lucide-react";
 import { AnimatedCounter } from "./AnimatedCounter";
 import { LoadingSkeleton } from "./LoadingSkeleton";
 import { PredictionResponse } from "../types";
@@ -7,12 +7,20 @@ interface PredictionResultProps {
   result: PredictionResponse | null;
   loading: boolean;
   isStale: boolean;
+  liveRunRateProjection: number | null;
+  submittedOvers: number;
 }
 
-export function PredictionResult({ result, loading, isStale }: PredictionResultProps) {
+export function PredictionResult({
+  result,
+  loading,
+  isStale,
+  liveRunRateProjection,
+  submittedOvers,
+}: PredictionResultProps) {
   if (loading) {
     return (
-      <div className="panel-surface prediction-shell" role="status">
+      <div className="prediction-shell-clean" role="status">
         <LoadingSkeleton lines={4} height={22} label="Calculating first-innings projection..." />
         <p className="muted center-text">Calculating first-innings projection...</p>
       </div>
@@ -21,13 +29,24 @@ export function PredictionResult({ result, loading, isStale }: PredictionResultP
 
   if (!result) {
     return (
-      <div className="panel-surface empty-prediction-box" data-testid="prediction-empty">
-        <div className="empty-icon-ring" aria-hidden="true">
-          <Sparkles size={20} />
+      <div className="prediction-prestate" data-testid="prediction-empty">
+        <div className="prestate-top">
+          <div>
+            <span className="editorial-kicker">First-innings forecast</span>
+            <p className="prestate-headline">Submit match state to predict final score</p>
+          </div>
+          {liveRunRateProjection !== null && (
+            <div className="prestate-rr-live tabular-nums">
+              <span className="submetric-label">Run-rate projection (CRR × 20)</span>
+              <strong className="submetric-val">
+                {Math.round(liveRunRateProjection)}
+              </strong>
+            </div>
+          )}
         </div>
-        <h3>Ready for First-Innings Forecast</h3>
-        <p className="muted">
-          Submit the match state to compare the ML forecast against the Run-Rate projection.
+        <p className="muted prestate-note">
+          Click <strong>Predict Final Score</strong> to project remaining runs and compare against
+          current run-rate pace.
         </p>
       </div>
     );
@@ -35,23 +54,28 @@ export function PredictionResult({ result, loading, isStale }: PredictionResultP
 
   const diff = result.predicted_final_score - result.run_rate_projection;
   const isPositive = diff >= 0;
+  const remainingOvers = Math.max(1, 20 - Math.max(1, Math.min(19, submittedOvers)));
+  const remainingRunRate = Math.max(0, result.predicted_remaining_runs) / remainingOvers;
 
   return (
     <div
-      className={`panel-surface results-card ${isStale ? "results-stale" : ""}`}
+      className={`results-card-clean ${isStale ? "results-stale" : ""}`}
       data-testid="prediction-results"
       aria-live="polite"
     >
       <div className="results-header">
         <div>
-          <span className="eyebrow-sm">Predicted Final Score</span>
-          <strong className="hero-predicted-number tabular-nums" data-testid="predicted-total">
+          <span className="editorial-kicker">Predicted final score</span>
+          <strong
+            className="hero-predicted-number text-orange tabular-nums"
+            data-testid="predicted-total"
+          >
             <AnimatedCounter value={Math.round(result.predicted_final_score)} durationMs={450} />
           </strong>
         </div>
 
-        <span className="badge-model">
-          {result.source === "api" ? "Live FastAPI" : "Offline Preview"} · {result.model_version}
+        <span className="model-source-note tabular-nums">
+          {result.source === "api" ? "Live API" : "Offline Preview"} · {result.model_version}
         </span>
       </div>
 
@@ -64,25 +88,25 @@ export function PredictionResult({ result, loading, isStale }: PredictionResultP
         </div>
       )}
 
-      <div className="prediction-subgrid tabular-nums">
-        <div className="submetric-box">
-          <span className="submetric-label">Predicted Remaining Runs</span>
-          <strong className="submetric-val text-teal" data-testid="predicted-remaining">
+      <div className="prediction-substrip-4 tabular-nums">
+        <div className="submetric-cell">
+          <span className="submetric-label">Remaining runs</span>
+          <strong className="submetric-val" data-testid="predicted-remaining">
             +{Math.round(result.predicted_remaining_runs)}
           </strong>
         </div>
 
-        <div className="submetric-box">
-          <span className="submetric-label">Traditional Projection (CRR × 20)</span>
-          <strong className="submetric-val text-lavender" data-testid="run-rate-projection">
+        <div className="submetric-cell">
+          <span className="submetric-label">Run-rate projection</span>
+          <strong className="submetric-val" data-testid="run-rate-projection">
             {Math.round(result.run_rate_projection)}
           </strong>
         </div>
 
-        <div className="submetric-box">
-          <span className="submetric-label">Difference vs Projection</span>
+        <div className="submetric-cell">
+          <span className="submetric-label">Difference</span>
           <strong
-            className={`submetric-val ${isPositive ? "text-positive" : "text-negative"}`}
+            className={`submetric-val ${isPositive ? "text-orange" : "text-muted-val"}`}
             data-testid="projection-diff"
           >
             {isPositive ? (
@@ -90,7 +114,14 @@ export function PredictionResult({ result, loading, isStale }: PredictionResultP
             ) : (
               <TrendingDown size={15} aria-hidden="true" />
             )}
-            <span>{isPositive ? `▲ +${diff.toFixed(1)} runs` : `▼ ${diff.toFixed(1)} runs`}</span>
+            <span>{isPositive ? `+${diff.toFixed(1)} runs` : `${diff.toFixed(1)} runs`}</span>
+          </strong>
+        </div>
+
+        <div className="submetric-cell">
+          <span className="submetric-label">Projected rem. rate</span>
+          <strong className="submetric-val" data-testid="projected-rem-rate">
+            {remainingRunRate.toFixed(2)} RPO
           </strong>
         </div>
       </div>

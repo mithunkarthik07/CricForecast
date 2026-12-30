@@ -12,22 +12,30 @@ describe("CricForecast Frontend", () => {
     expect(
       screen.getByRole("heading", { name: /Every over\./i })
     ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /Demo forecast scoreboard/i })).toHaveTextContent(
+      /RCB\s*vs\s*CSK/i
+    );
     expect(screen.getAllByText(/Cricsheet/i).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: "Analytics" }));
     expect(screen.getByRole("heading", { name: /IPL Analytics Explorer/i })).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText("Search Player"), "Kohli");
+    await user.type(screen.getByLabelText("Search Player"), "V Kohli");
     expect(screen.getByText("Virat Kohli")).toBeInTheDocument();
+
+    const teamToggleGroup = screen.getByRole("group", { name: /Team view mode/i });
+    await user.click(within(teamToggleGroup).getByRole("button", { name: "Table" }));
+    expect(screen.getAllByText("Royal Challengers Bengaluru").length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: "Model Performance" }));
     expect(
       screen.getByRole("heading", { name: /Locked 2026 Held-Out Test Results/i })
     ).toBeInTheDocument();
     expect(screen.getAllByText(/18\.15 runs/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Curated Historical Features/i).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: "About" }));
-    expect(screen.getByRole("heading", { name: /About CricForecast/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Behind CricForecast/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /github\.com\/mithunkarthik07\/CricForecast/i })).toBeInTheDocument();
   });
 
@@ -40,6 +48,9 @@ describe("CricForecast Frontend", () => {
     expect(screen.getByTestId("timeline-empty")).toBeInTheDocument();
     expect(screen.getByText(/Manual Match/i)).toBeInTheDocument();
 
+    // Automatic traditional projection appears before submission when match inputs are valid
+    expect(screen.getByTestId("prediction-empty")).toHaveTextContent("200");
+
     // 1. Submit initial match entry at over 15 (150/3)
     await user.click(screen.getByRole("button", { name: /Predict Final Score/i }));
 
@@ -47,15 +58,16 @@ describe("CricForecast Frontend", () => {
       expect(screen.getByTestId("prediction-results")).toBeInTheDocument();
     });
     expect(screen.getByTestId("run-rate-projection")).toHaveTextContent("200");
+    expect(screen.getByTestId("projected-rem-rate")).toHaveTextContent(/RPO/i);
     expect(screen.getByTestId("chart-point-15")).toBeInTheDocument();
     expect(screen.queryByTestId("chart-point-16")).not.toBeInTheDocument();
 
-    // 2. Modifying an input marks previous forecast as needing update & avoids leading zero
-    const filterInput = screen.getByLabelText(/Filter batter dropdown options/i);
-    await user.type(filterInput, "dhoni, gill");
-    expect(screen.getByText(/Matched 2 batter\(s\)/i)).toBeInTheDocument();
+    // 2. Individual per-batter search, selection, and stale warning check
+    const searchA = screen.getByLabelText("Search Batter A");
+    await user.type(searchA, "dhoni");
+    expect(screen.getByText(/1 matching player/i)).toBeInTheDocument();
     await user.selectOptions(screen.getByLabelText("Batter A"), "MS Dhoni");
-    await user.click(screen.getByRole("button", { name: /Clear batter filter/i }));
+    await user.click(screen.getByRole("button", { name: /Clear Batter A search/i }));
 
     const oversInput = screen.getByLabelText(/Overs Completed/i);
     await user.clear(oversInput);

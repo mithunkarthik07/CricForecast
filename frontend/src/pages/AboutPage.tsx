@@ -1,196 +1,227 @@
-import { ArrowRight, Cpu, Database, ExternalLink, GitBranch, Layers, Server, TrendingUp, Users } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, ExternalLink, GitBranch } from "lucide-react";
 import { PageId } from "../types";
 
 interface AboutPageProps {
   onNavigate?: (page: PageId) => void;
 }
 
-const ARCH_STEPS = [
-  { icon: Database, title: "Historical IPL Data", sub: "1,243 Cricsheet matches (2008–2026)" },
-  { icon: Layers, title: "Data Preprocessing", sub: "Canonical teams, venues & over snapshots" },
-  { icon: Cpu, title: "Feature Engineering", sub: "14 leak-free curated signals selected" },
-  { icon: TrendingUp, title: "Hybrid ML Pipeline", sub: "Ridge rem-RR + XGBoost residual" },
-  { icon: Server, title: "FastAPI Service", sub: "Validated 12-input REST endpoints" },
-  { icon: ArrowRight, title: "Score Prediction", sub: "Projected total + over progression" },
+const ARCH_STAGES = [
+  {
+    title: "Cricsheet IPL Data",
+    sub: "1,243 matches (2008–2026)",
+    detail:
+      "Ball-by-ball first-innings match records are normalized into canonical teams, venues, and completed over snapshots.",
+  },
+  {
+    title: "Historical Context",
+    sub: "Time-safe priors",
+    detail:
+      "Only matches played strictly before a given fixture date inform venue expectations, team scoring depth, and batter history.",
+  },
+  {
+    title: "14 Curated Features",
+    sub: "Match state + domain",
+    detail:
+      "Combines overs completed, score, wickets lost, active batter stats, venue par scoring, and opposition containment tendencies.",
+  },
+  {
+    title: "Ridge + XGBoost",
+    sub: "Hybrid regression pipeline",
+    detail:
+      "A Ridge baseline estimates remaining run rate smoothly while XGBoost adjusts for wickets in hand, crease tempo, and late acceleration.",
+  },
+  {
+    title: "FastAPI Service",
+    sub: "12 validated inputs",
+    detail:
+      "Pydantic schemas validate every request and return predicted remaining runs, final total, and run-rate comparison.",
+  },
+];
+
+const STACK = [
+  "Python 3.11",
+  "XGBoost 3.2",
+  "scikit-learn",
+  "FastAPI & Pydantic",
+  "React 19 & TypeScript",
+  "Vite",
+  "Three.js & GSAP",
+  "GitHub Actions CI",
 ];
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
+  const [selectedStage, setSelectedStage] = useState(0);
+  const baseUrl = import.meta.env.BASE_URL || "/";
+
   return (
-    <section className="page-section" aria-labelledby="about-heading">
-      <div className="section-header">
-        <div>
-          <span className="eyebrow">Methodology &amp; Engineering</span>
-          <h1 id="about-heading">About CricForecast</h1>
-          <p className="muted">
-            Built for transparent, reproducible first-innings IPL score prediction with strict
-            chronological leakage controls.
-          </p>
-        </div>
-        {onNavigate && (
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => {
-              onNavigate("predictor");
-              window.scrollTo({ top: 0, behavior: "auto" });
-            }}
-          >
-            Open Predictor
-          </button>
-        )}
-      </div>
-
-      {/* Scope & Problem */}
-      <div className="analytics-grid">
-        <article className="panel-surface">
-          <h2>Project Scope</h2>
-          <p>
-            CricForecast predicts the final Indian Premier League (IPL) first-innings total at the end
-            of each completed over (overs 1 through 19) while the innings is still in progress, and
-            compares the machine-learning forecast against the standard current run-rate projection.
-          </p>
-          <ul className="plain-list">
-            <li>Standard 20-over regulation first innings only (super overs &amp; rain-reduced starts excluded).</li>
-            <li>Manual 12-field match state entry with explicit unknown-batter support.</li>
-            <li>Second-innings chase prediction, win probability, and live feeds are out of scope.</li>
-          </ul>
-        </article>
-
-        <article className="panel-surface">
-          <h2>Why Traditional Projected Score Falls Short</h2>
-          <p>
-            Multiplying current run rate by 20 assumes scoring stays linear regardless of match phase
-            or wickets lost. Early powerplay overs swing wildly with one big over, and teams with 8–9
-            wickets in hand accelerate sharply in overs 16–20.
-          </p>
-          <p className="muted">
-            CricForecast learns smooth run-rate scaling via a Ridge baseline on remaining overs while
-            letting XGBoost adjust for wickets in hand, partnership duration, conditional venue scoring,
-            and batting-depth interactions.
-          </p>
-        </article>
-      </div>
-
-      {/* System Architecture Diagram */}
-      <article className="panel-surface">
-        <h2>End-to-End Architecture</h2>
-        <p className="muted">
-          Every stage uses a shared deterministic feature builder with strict pre-match cutoff dates.
-        </p>
-        <div className="arch-pipeline">
-          {ARCH_STEPS.map((step, idx) => {
-            const Icon = step.icon;
-            return (
-              <div key={step.title} className="arch-node-wrap">
-                <div className="arch-node">
-                  <div className="arch-icon">
-                    <Icon size={18} aria-hidden="true" />
-                  </div>
-                  <strong>{step.title}</strong>
-                  <span>{step.sub}</span>
-                </div>
-                {idx < ARCH_STEPS.length - 1 && (
-                  <ArrowRight size={16} className="arch-arrow" aria-hidden="true" />
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </article>
-
-      {/* Methodology & Tech Stack */}
-      <div className="analytics-grid">
-        <article className="panel-surface">
-          <h2>Machine Learning Methodology</h2>
-          <ul className="plain-list">
-            <li>Chronological splits: 2023→2024 and 2023–2024→2025 validation; 2026 sealed until final test.</li>
-            <li>2-fold validation compared Linear Regression, KNN, Random Forest, and XGBoost across 330 trials.</li>
-            <li>
-              Production package (<code>cricforecast-xgb-v1.3.0</code>) refits the locked 14-feature
-              pipeline on 2023–2026.
-            </li>
-          </ul>
-        </article>
-
-        <article className="panel-surface">
-          <h2>Technology Stack</h2>
-          <div className="stack-pills">
-            <span className="stack-pill">Python 3.11</span>
-            <span className="stack-pill">XGBoost 3.2</span>
-            <span className="stack-pill">scikit-learn</span>
-            <span className="stack-pill">FastAPI &amp; Pydantic</span>
-            <span className="stack-pill">React 19 + TypeScript</span>
-            <span className="stack-pill">Vite</span>
-            <span className="stack-pill">Three.js &amp; GSAP</span>
-            <span className="stack-pill">GitHub Actions CI</span>
+    <section className="editorial-page" aria-labelledby="about-heading">
+      <div className="container">
+        {/* Top Editorial Split */}
+        <header className="about-hero-split">
+          <div className="about-hero-copy">
+            <span className="kicker-orange">About CricForecast</span>
+            <h1 id="about-heading">Behind CricForecast.</h1>
+            <p className="about-lead">
+              At 150/3 after 15 overs, the run rate points to 200. What happens when you factor in
+              the batters, the venue and the wickets left?
+            </p>
+            {onNavigate && (
+              <button
+                type="button"
+                className="btn-orange"
+                onClick={() => {
+                  onNavigate("predictor");
+                  window.scrollTo({ top: 0, behavior: "auto" });
+                }}
+              >
+                <span>Open Predictor</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            )}
           </div>
-        </article>
+
+          <div className="about-photo-frame">
+            <img
+              src={`${baseUrl}images/about-editorial.webp`}
+              alt="Cricket bat, gloved hands, and white leather ball on the crease"
+              className="about-hero-img"
+            />
+          </div>
+        </header>
       </div>
 
-      {/* Team Contributors */}
-      <article className="panel-surface">
-        <div className="card-head">
-          <h2>Project Contributors</h2>
-          <Users size={18} className="text-teal" aria-hidden="true" />
+      {/* Dark Horizontal Process Strip */}
+      <div className="about-process-strip" role="region" aria-label="Prediction workflow">
+        <div className="container about-process-inner">
+          <div className="proc-step">
+            <span>01</span>
+            <strong>Match Situation</strong>
+          </div>
+          <ArrowRight size={18} className="proc-arrow" aria-hidden="true" />
+          <div className="proc-step">
+            <span>02</span>
+            <strong>Historical Patterns</strong>
+          </div>
+          <ArrowRight size={18} className="proc-arrow" aria-hidden="true" />
+          <div className="proc-step">
+            <span>03</span>
+            <strong className="text-orange">Final Score Forecast</strong>
+          </div>
         </div>
-        <div className="contributors-grid">
-          <div className="contributor-card">
-            <div className="contrib-avatar" aria-hidden="true">MK</div>
-            <div>
+      </div>
+
+      <div className="container">
+        {/* Objective & Why Run Rate Falls Short */}
+        <section className="analytics-section-block light-split-2">
+          <div>
+            <h2>Why run-rate projections fall short</h2>
+            <p className="text-muted-dark">
+              Multiplying current run rate by 20 assumes scoring stays linear regardless of wickets
+              lost, ground size, or who is batting. Early wickets exaggerate noise while nine
+              wickets in hand after over 12 routinely spark rapid acceleration.
+            </p>
+          </div>
+          <div>
+            <h2>Context-aware forecasting</h2>
+            <p className="text-muted-dark">
+              CricForecast estimates remaining runs using a Ridge baseline on overs left paired
+              with XGBoost trained on 14 curated historical features — using only the 12 match
+              inputs visible on a standard broadcast.
+            </p>
+          </div>
+        </section>
+
+        {/* Interactive System Architecture */}
+        <section className="analytics-section-block" aria-labelledby="arch-heading">
+          <h2 id="arch-heading">System architecture</h2>
+          <div className="about-arch-row" role="list">
+            {ARCH_STAGES.map((st, idx) => (
+              <button
+                key={st.title}
+                type="button"
+                role="listitem"
+                className={`about-arch-step ${selectedStage === idx ? "is-active" : ""}`}
+                onClick={() => setSelectedStage(idx)}
+              >
+                <span className="tabular-nums">0{idx + 1}</span>
+                <strong>{st.title}</strong>
+                <small>{st.sub}</small>
+              </button>
+            ))}
+          </div>
+          <p className="charcoal-insight-strip" role="status">
+            <strong className="text-orange">{ARCH_STAGES[selectedStage].title}:</strong>{" "}
+            {ARCH_STAGES[selectedStage].detail}
+          </p>
+        </section>
+
+        {/* Stack & Dataset */}
+        <section className="analytics-section-block light-split-2">
+          <div>
+            <h2>Technology stack</h2>
+            <ul className="plain-list-light two-col-list">
+              {STACK.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2>Dataset &amp; attribution</h2>
+            <p className="text-muted-dark">
+              All IPL match records originate from{" "}
+              <a href="https://cricsheet.org/downloads/" target="_blank" rel="noreferrer">
+                Cricsheet <ExternalLink size={12} aria-hidden="true" />
+              </a>{" "}
+              and are used under the{" "}
+              <a
+                href="https://opendatacommons.org/licenses/by/1-0/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                ODC-By 1.0 license
+              </a>
+              . Source code is released under MIT.
+            </p>
+            <p>
+              <a
+                href="https://github.com/mithunkarthik07/CricForecast"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-gh-light"
+              >
+                <GitBranch size={15} aria-hidden="true" />
+                <span>github.com/mithunkarthik07/CricForecast</span>
+              </a>
+            </p>
+          </div>
+        </section>
+
+        {/* Meet the Team — Clean Typographic Layout (zero profile cards) */}
+        <section className="analytics-section-block" aria-labelledby="team-heading">
+          <h2 id="team-heading">Meet the team</h2>
+          <div className="team-typographic-grid">
+            <div className="team-member-col">
               <h3>Mithun Karthik</h3>
-              <ul className="plain-list compact">
-                <li>Machine Learning &amp; Model Selection</li>
-                <li>UI/UX Design &amp; Architecture</li>
+              <ul>
+                <li>Machine Learning and Model Selection</li>
+                <li>UI/UX Design and Architecture</li>
                 <li>FastAPI Backend Development</li>
               </ul>
             </div>
-          </div>
 
-          <div className="contributor-card">
-            <div className="contrib-avatar alt" aria-hidden="true">V</div>
-            <div>
+            <div className="team-member-col">
               <h3>Vignesh</h3>
-              <ul className="plain-list compact">
-                <li>Data Engineering &amp; Cricsheet Pipelines</li>
-                <li>Feature Engineering &amp; Leakage Audits</li>
+              <ul>
+                <li>Data Engineering</li>
+                <li>Feature Engineering and Leakage Audits</li>
                 <li>Frontend Engineering</li>
               </ul>
             </div>
           </div>
-        </div>
-      </article>
-
-      {/* Attribution & Open Source */}
-      <article className="panel-surface">
-        <h2>Data Attribution &amp; Licence</h2>
-        <p>
-          All IPL ball-by-ball match records originate from{" "}
-          <a href="https://cricsheet.org/downloads/" target="_blank" rel="noreferrer">
-            Cricsheet <ExternalLink size={12} aria-hidden="true" />
-          </a>{" "}
-          and are used under the{" "}
-          <a
-            href="https://opendatacommons.org/licenses/by/1-0/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open Data Commons Attribution License 1.0 (ODC-By)
-          </a>
-          . Original CricForecast source code is licensed under the MIT License.
-        </p>
-        <p>
-          Source repository:{" "}
-          <a
-            href="https://github.com/mithunkarthik07/CricForecast"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-repo-link"
-          >
-            <GitBranch size={15} aria-hidden="true" />
-            <span>github.com/mithunkarthik07/CricForecast</span>
-          </a>
-        </p>
-      </article>
+        </section>
+      </div>
     </section>
   );
 }

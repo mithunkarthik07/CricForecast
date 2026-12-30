@@ -1,12 +1,8 @@
 import { useEffect, useState } from "react";
-import { Award, ShieldCheck } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { EvaluationApiResponse, fetchEvaluation } from "../api/client";
 import { AnimatedCounter } from "../components/AnimatedCounter";
-import {
-  HorizontalComparisonChart,
-  OverCurveChart,
-} from "../components/ComparisonChart";
-import { MetricTooltip } from "../components/MetricTooltip";
+import { HorizontalComparisonChart, OverCurveChart } from "../components/ComparisonChart";
 import {
   HELD_OUT_2026_RESULTS,
   VALIDATION_OVER_MAE,
@@ -19,51 +15,48 @@ const FAMILY_LABELS: Record<string, string> = {
   linear_regression: "Linear Regression",
   random_forest: "Random Forest",
   knn: "KNN Regressor",
-  run_rate_baseline: "Run-Rate Baseline (CRR × 20)",
+  run_rate_baseline: "Run-rate baseline (CRR × 20)",
 };
 
 const STAGE_LABELS: Record<string, string> = {
-  stage_2_curated_domain: "Curated 14 Domain Features",
-  stage_1_match_state: "Match State (7 Features)",
-  none: "No ML Features (Simple Run Rate)",
+  stage_2_curated_domain: "Curated Historical Features (14)",
+  stage_1_match_state: "Match State Features (7)",
+  none: "Simple Run Rate Formula",
 };
 
 const METRIC_DEFINITIONS = [
   {
     term: "MAE (Mean Absolute Error)",
-    body: "Average absolute difference in runs between predicted and actual final score. An MAE of 18.15 runs means predictions differed by 18.15 runs on average — not a guaranteed error bound.",
+    body: "Average absolute difference in runs between predicted and actual final score. An MAE of 18.15 runs means forecasts differed by 18.15 runs on average — not a guaranteed error interval.",
   },
   {
     term: "RMSE (Root Mean Squared Error)",
-    body: "Square root of average squared errors in runs. Penalizes larger misses more heavily than MAE, helping reveal stability across collapses or surges.",
+    body: "Square root of average squared errors in runs. Large misses carry extra weight, highlighting stability across collapses or sudden late surges.",
   },
   {
     term: "R² (Coefficient of Determination)",
-    body: "Proportion of target variance explained by the model compared to predicting the mean. It is NOT an accuracy percentage, and R² on remaining runs vs final total should not be compared interchangeably.",
+    body: "Proportion of variance explained relative to predicting the mean. R² is NOT an accuracy percentage, and R² on remaining runs should not be compared directly with R² on final totals.",
   },
   {
-    term: "Chronological Validation vs 2026 Testing",
-    body: "All tuning happened on 2023→2024 and 2023–2024→2025 folds while 2026 stayed sealed. The locked pipeline was evaluated once on 2026; the production refit uses 2023–2026 with zero held-out scores attributed to it.",
+    term: "Evaluated 2023–2025 Model vs Production Refit & 2026 Data Disclosure",
+    body: "Feature selection and tuning used chronological 2023→2024 and 2023–2024→2025 validation folds while 2026 was held out. The frozen 2023–2025 pipeline was evaluated on 2026 (71 matches, 1,344 snapshots). The deployed artifact refits that same configuration on 2023–2026, and 2026 evaluation results have been inspected previously during model reporting.",
   },
 ];
 
 export function PerformancePage() {
   const [evalApi, setEvalApi] = useState<EvaluationApiResponse | null>(null);
-  const [curveScope, setCurveScope] = useState<"test_2026" | "validation">("test_2026");
+  const [scope, setScope] = useState<"test_2026" | "validation">("test_2026");
 
   useEffect(() => {
     let active = true;
     fetchEvaluation().then((data) => {
-      if (active && data) {
-        setEvalApi(data);
-      }
+      if (active && data) setEvalApi(data);
     });
     return () => {
       active = false;
     };
   }, []);
 
-  // Derive live or verified fallback figures without hardcoding discrepancies
   const testMl = evalApi?.held_out_test_2026?.ml_model;
   const testBase = evalApi?.held_out_test_2026?.run_rate_baseline;
   const heldOutMae =
@@ -78,30 +71,15 @@ export function PerformancePage() {
     typeof testMl?.r2_final_score === "number"
       ? testMl.r2_final_score
       : HELD_OUT_2026_RESULTS.mlModel.r2Total;
-  const heldOutHo = (testMl?.highlight_overs_mae as Record<string, number> | undefined) ?? {
-    "6": HELD_OUT_2026_RESULTS.mlModel.o6Mae,
-    "10": HELD_OUT_2026_RESULTS.mlModel.o10Mae,
-    "15": HELD_OUT_2026_RESULTS.mlModel.o15Mae,
-    "19": HELD_OUT_2026_RESULTS.mlModel.o19Mae,
-  };
   const baseMae =
     typeof testBase?.mae === "number" ? testBase.mae : HELD_OUT_2026_RESULTS.baseline.mae;
-  const baseRmse =
-    typeof testBase?.rmse === "number" ? testBase.rmse : HELD_OUT_2026_RESULTS.baseline.rmse;
-  const baseR2Total =
-    typeof testBase?.r2_final_score === "number"
-      ? testBase.r2_final_score
-      : HELD_OUT_2026_RESULTS.baseline.r2Total;
   const testMatches =
     evalApi?.held_out_test_2026?.test_dataset?.matches ?? HELD_OUT_2026_RESULTS.testMatches;
   const testRows =
     evalApi?.held_out_test_2026?.test_dataset?.rows ?? HELD_OUT_2026_RESULTS.testRows;
-  const modelVersionLabel =
-    evalApi?.model_version
-      ? `${evalApi.model_version} (locked 2023–2025 fit)`
-      : HELD_OUT_2026_RESULTS.modelVersion;
+  const modelVersionLabel = evalApi?.model_version || HELD_OUT_2026_RESULTS.productionVersion;
+  const improvement = baseMae - heldOutMae;
 
-  // Validation table from live /evaluation or fallback
   const valRows: ValidationRow[] = (() => {
     const famMap = evalApi?.validation?.best_by_family;
     const baseEntry = evalApi?.validation?.baseline as Record<string, unknown> | undefined;
@@ -144,6 +122,7 @@ export function PerformancePage() {
   })();
 
   const selectedValRow = valRows.find((r) => r.selected) ?? valRows[0];
+  const baseValRow = valRows.find((r) => r.stage === "none") ?? valRows[valRows.length - 1];
 
   const mlTestOverMap =
     (testMl?.mae_by_over as Record<string, number> | undefined) ??
@@ -183,233 +162,231 @@ export function PerformancePage() {
     ];
   })();
 
+  const activeMae = scope === "test_2026" ? heldOutMae : selectedValRow.meanMae;
+  const activeBaseMae = scope === "test_2026" ? baseMae : baseValRow.meanMae;
+  const activeImp = activeBaseMae - activeMae;
+  const activeMatches = scope === "test_2026" ? testMatches : 142;
+  const activePredictions = scope === "test_2026" ? testRows : 2682;
+
   return (
-    <section className="page-section" aria-labelledby="performance-heading">
-      <div className="section-header">
-        <div>
-          <span className="eyebrow">Strict Chronological Verification</span>
-          <h1 id="performance-heading">Model Performance &amp; Validation</h1>
-          <p className="muted">
-            Chronological validation results (2023–2025) are kept strictly separate from the locked
-            2026 held-out test evaluation and the 2023–2026 production refit.
-          </p>
-        </div>
-        <span className="badge-model">
-          <ShieldCheck size={14} aria-hidden="true" />
-          <span>{modelVersionLabel}</span>
-        </span>
-      </div>
-
-      {/* Section 1: Model Overview & Locked 2026 Results */}
-      <article className="panel-surface">
-        <div className="results-header">
+    <section className="editorial-page" aria-labelledby="performance-heading">
+      <div className="container">
+        <header className="editorial-page-head">
           <div>
-            <h2>Locked 2026 Held-Out Test Results</h2>
-            <p className="muted">
-              Evaluated once on {testMatches} eligible 2026 matches (
-              {testRows.toLocaleString()} over-end snapshots) using the frozen 2023–2025 pipeline.
+            <span className="kicker-orange">Model report · {modelVersionLabel}</span>
+            <h1 id="performance-heading">Model Performance</h1>
+            <p className="text-muted-dark">
+              Honest chronological evaluation comparing CricForecast against traditional run-rate
+              projection. Lower MAE indicates closer score forecasts.
             </p>
           </div>
-          <span className="selected-pill">
-            <Award size={14} aria-hidden="true" />
-            <span>Hybrid Ridge + XGBoost · 14 Features</span>
-          </span>
-        </div>
 
-        <div className="kpi-grid tabular-nums">
-          <div className="kpi-card highlight">
-            <span className="kpi-label">
-              XGBoost Held-Out MAE{" "}
-              <MetricTooltip
-                label="MAE"
-                explanation="Average absolute difference in runs between predicted and actual final score on the sealed 2026 matches."
-              />
-            </span>
-            <strong className="kpi-value text-lime">{heldOutMae.toFixed(2)} runs</strong>
-            <span className="kpi-note">
-              RMSE {heldOutRmse.toFixed(2)} · R² (Rem) {heldOutR2Rem.toFixed(3)} · R² (Total){" "}
-              {heldOutR2Tot.toFixed(3)}
-            </span>
+          <div className="light-toggle" role="group" aria-label="Evaluation scope">
+            <button
+              type="button"
+              className={scope === "validation" ? "is-active" : ""}
+              onClick={() => setScope("validation")}
+            >
+              Validation
+            </button>
+            <button
+              type="button"
+              className={scope === "test_2026" ? "is-active" : ""}
+              onClick={() => setScope("test_2026")}
+            >
+              2026 Evaluation
+            </button>
           </div>
+        </header>
 
-          <div className="kpi-card">
-            <span className="kpi-label">
-              2-Fold Validation MAE{" "}
-              <MetricTooltip
-                label="Chronological Validation"
-                explanation="Mean MAE across 2023→2024 and 2023–2024→2025 folds before 2026 was touched."
-              />
+        {/* Full-Width Charcoal Stats Strip */}
+        <div className="charcoal-perf-strip tabular-nums">
+          <div>
+            <span>
+              {scope === "test_2026" ? "2026 Evaluation MAE" : "2-Fold Validation MAE"}
             </span>
-            <strong className="kpi-value text-teal">
-              <AnimatedCounter value={selectedValRow.meanMae} decimals={2} suffix=" runs" />
+            <strong className="perf-strip-orange">
+              {activeMae.toFixed(2)} runs
             </strong>
-            <span className="kpi-note">
-              RMSE {selectedValRow.meanRmse.toFixed(2)} · R² (Rem) {selectedValRow.r2Rem.toFixed(3)}
-            </span>
           </div>
-
-          <div className="kpi-card">
-            <span className="kpi-label">
-              Run-Rate Baseline MAE{" "}
-              <MetricTooltip
-                label="Traditional Projection"
-                explanation="Simple current run rate × 20 formula evaluated on identical 2026 snapshots."
-              />
-            </span>
-            <strong className="kpi-value text-lavender">{baseMae.toFixed(2)} runs</strong>
-            <span className="kpi-note">
-              RMSE {baseRmse.toFixed(2)} · R² (Total) {baseR2Total.toFixed(3)}
-            </span>
-          </div>
-
-          <div className="kpi-card">
-            <span className="kpi-label">2026 MAE by Key Overs</span>
-            <strong className="kpi-value">
-              O6: {Number(heldOutHo["6"]).toFixed(2)} · O15: {Number(heldOutHo["15"]).toFixed(2)}
+          <div>
+            <span>Matches Evaluated</span>
+            <strong>
+              <AnimatedCounter value={activeMatches} />
             </strong>
-            <span className="kpi-note">
-              O10: {Number(heldOutHo["10"]).toFixed(2)} · O19: {Number(heldOutHo["19"]).toFixed(2)}
-            </span>
+          </div>
+          <div>
+            <span>Predictions</span>
+            <strong>
+              <AnimatedCounter value={activePredictions} />
+            </strong>
+          </div>
+          <div>
+            <span>RMSE / R² (Rem)</span>
+            <strong className="perf-strip-sub">
+              {scope === "test_2026"
+                ? `${heldOutRmse.toFixed(2)} / ${heldOutR2Rem.toFixed(3)}`
+                : `${selectedValRow.meanRmse.toFixed(2)} / ${selectedValRow.r2Rem.toFixed(3)}`}
+            </strong>
           </div>
         </div>
 
-        <div className="phase-strip tabular-nums">
-          {phaseRows.map((ph) => (
-            <div key={ph.label} className="phase-compare-pill">
-              <span className="phase-pill-title">
-                {ph.label} ({ph.rows} rows)
-              </span>
-              <div className="phase-compare-vals">
-                <strong className="text-lime">ML: {ph.mlMae.toFixed(2)} MAE</strong>
-                <span className="muted">vs CRR {ph.baselineMae.toFixed(2)}</span>
+        {/* "How close were the forecasts?" */}
+        <section className="analytics-section-block" aria-labelledby="locked-test-heading">
+          <div className="analytics-sec-head">
+            <div>
+              <h2 id="locked-test-heading">
+                {scope === "test_2026"
+                  ? "Locked 2026 Held-Out Test Results — How close were the forecasts?"
+                  : "Chronological Validation — How close were the forecasts?"}
+              </h2>
+              <p className="text-muted-dark">
+                {scope === "test_2026"
+                  ? `CricForecast delivered ${heldOutMae.toFixed(2)} runs MAE vs ${baseMae.toFixed(2)} runs for the run-rate baseline (R² Final Total ${heldOutR2Tot.toFixed(3)}).`
+                  : `Mean across 2023→2024 and 2023–2024→2025 folds before evaluating 2026.`}
+              </p>
+            </div>
+            <span className="improvement-callout tabular-nums">
+              {activeImp.toFixed(2)} runs lower average error
+            </span>
+          </div>
+
+          <HorizontalComparisonChart
+            title="CricForecast vs Run-rate baseline MAE"
+            items={[
+              {
+                label: "CricForecast (XGBoost Hybrid)",
+                subtitle: "Curated Historical Features (14)",
+                value: activeMae,
+                selected: true,
+              },
+              {
+                label: "Run-rate baseline",
+                subtitle: "Simple CRR × 20 formula",
+                value: activeBaseMae,
+                color: "#525252",
+              },
+            ]}
+          />
+
+          <div className="phase-rate-grid tabular-nums phase-spacing-top">
+            {phaseRows.map((ph) => (
+              <div key={ph.label} className="phase-rate-item">
+                <span>
+                  {ph.label} ({ph.rows} snapshots)
+                </span>
+                <strong className="text-orange">{ph.mlMae.toFixed(2)} MAE</strong>
+                <small>vs run-rate {ph.baselineMae.toFixed(2)} MAE</small>
               </div>
-            </div>
-          ))}
-        </div>
-      </article>
-
-      {/* Section 2: Algorithm Comparison */}
-      <article className="panel-surface">
-        <div className="card-head">
-          <div>
-            <h2>Chronological Validation Comparison (2023→2024 &amp; 2023–2024→2025)</h2>
-            <p className="muted">
-              Every model family selected the 14 curated domain features on validation folds.
-            </p>
+            ))}
           </div>
-        </div>
+        </section>
 
-        <HorizontalComparisonChart
-          title="Validation MAE Comparison Across Model Families"
-          items={valRows.map((r) => ({
-            label: r.family,
-            subtitle: STAGE_LABELS[r.stage] ?? r.stage,
-            value: r.meanMae,
-            selected: r.selected,
-            color: r.stage === "none" ? "#A78BFA" : "#00D4AA",
-          }))}
-        />
+        {/* Over-Wise Error Curve */}
+        <section className="analytics-section-block" aria-labelledby="over-curve-heading">
+          <div className="analytics-sec-head">
+            <div>
+              <h2 id="over-curve-heading">Over-wise prediction error (overs 1–19)</h2>
+              <p className="text-muted-dark">
+                Error narrows steadily as more overs are completed; the largest gains appear during
+                Powerplay and Middle overs.
+              </p>
+            </div>
+          </div>
 
-        <div className="table-scroll sticky-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Model Family</th>
-                <th>Stage</th>
-                <th>Feats</th>
-                <th>Mean MAE</th>
-                <th>Mean RMSE</th>
-                <th>R² (Rem)</th>
-                <th>O6</th>
-                <th>O10</th>
-                <th>O15</th>
-                <th>O19</th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
-              {valRows.map((r) => (
-                <tr key={r.family} className={r.selected ? "row-selected" : ""}>
-                  <td>
-                    {r.family} {r.selected ? "(Selected)" : ""}
-                  </td>
-                  <td>
-                    <code>{r.stage}</code>
-                  </td>
-                  <td>{r.features}</td>
-                  <td>{r.meanMae.toFixed(2)}</td>
-                  <td>{r.meanRmse.toFixed(2)}</td>
-                  <td>{r.r2Rem.toFixed(3)}</td>
-                  <td>{r.o6Mae.toFixed(2)}</td>
-                  <td>{r.o10Mae.toFixed(2)}</td>
-                  <td>{r.o15Mae.toFixed(2)}</td>
-                  <td>{r.o19Mae.toFixed(2)}</td>
+          <OverCurveChart
+            ariaLabel="Over-wise MAE across overs 1 to 19"
+            series={[
+              {
+                label:
+                  scope === "test_2026"
+                    ? "CricForecast (2026 Evaluation MAE)"
+                    : "CricForecast (Validation MAE)",
+                color: "#FF6500",
+                values: scope === "test_2026" ? mlTestOverMap : valMlOverMap,
+              },
+              {
+                label: "Run-rate baseline (CRR × 20)",
+                color: "#303030",
+                dashed: true,
+                values: scope === "test_2026" ? baseTestOverMap : valBaseOverMap,
+              },
+            ]}
+          />
+        </section>
+
+        {/* Full Model Family Comparison Table */}
+        <section className="analytics-section-block" aria-labelledby="families-heading">
+          <h2 id="families-heading">Algorithm comparison (chronological validation)</h2>
+          <HorizontalComparisonChart
+            title="Validation MAE by model family"
+            items={valRows.map((r) => ({
+              label: r.family,
+              subtitle: STAGE_LABELS[r.stage] ?? r.stage,
+              value: r.meanMae,
+              selected: r.selected,
+              color: r.stage === "none" ? "#8A8A8A" : "#303030",
+            }))}
+          />
+
+          <div className="light-table-scroll">
+            <table className="editorial-table">
+              <thead>
+                <tr>
+                  <th>Model Family</th>
+                  <th>Feature Set</th>
+                  <th>Feats</th>
+                  <th>Mean MAE</th>
+                  <th>Mean RMSE</th>
+                  <th>R² (Rem)</th>
+                  <th>O6</th>
+                  <th>O10</th>
+                  <th>O15</th>
+                  <th>O19</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </article>
-
-      {/* Section 3: Over-Wise Model Performance */}
-      <article className="panel-surface">
-        <div className="card-head">
-          <div>
-            <h2>Over-Wise Prediction Error (Overs 1–19)</h2>
-            <p className="muted">
-              Hover or focus any completed over to inspect MAE convergence toward over 19.
-            </p>
+              </thead>
+              <tbody className="tabular-nums">
+                {valRows.map((r) => (
+                  <tr key={r.family} className={r.selected ? "tr-selected-light" : ""}>
+                    <td>
+                      <strong>{r.family}</strong> {r.selected ? "(Selected)" : ""}
+                    </td>
+                    <td>{STAGE_LABELS[r.stage] ?? r.stage}</td>
+                    <td>{r.features}</td>
+                    <td><strong>{r.meanMae.toFixed(2)}</strong></td>
+                    <td>{r.meanRmse.toFixed(2)}</td>
+                    <td>{r.r2Rem.toFixed(3)}</td>
+                    <td>{r.o6Mae.toFixed(2)}</td>
+                    <td>{r.o10Mae.toFixed(2)}</td>
+                    <td>{r.o15Mae.toFixed(2)}</td>
+                    <td>{r.o19Mae.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <div className="segmented-toggle" role="group" aria-label="Evaluation scope">
-            <button
-              type="button"
-              className={`seg-btn ${curveScope === "test_2026" ? "is-active" : ""}`}
-              onClick={() => setCurveScope("test_2026")}
-            >
-              2026 Held-Out Test
-            </button>
-            <button
-              type="button"
-              className={`seg-btn ${curveScope === "validation" ? "is-active" : ""}`}
-              onClick={() => setCurveScope("validation")}
-            >
-              2023–2025 Validation
-            </button>
+          <p className="text-muted-dark comp-caption tabular-nums">
+            2026 headline summary: {heldOutMae.toFixed(2)} runs MAE vs {baseMae.toFixed(2)} runs
+            baseline ({improvement.toFixed(2)} runs lower error).
+          </p>
+        </section>
+
+        {/* Expandable Metric Definitions & Methodology */}
+        <section className="analytics-section-block" aria-labelledby="defs-heading">
+          <h2 id="defs-heading">Metric definitions &amp; methodology</h2>
+          <div className="light-disclosures">
+            {METRIC_DEFINITIONS.map((def, idx) => (
+              <details key={def.term} className="light-disclosure" open={idx === 0}>
+                <summary>
+                  <span>{def.term}</span>
+                  <ChevronDown size={16} className="disclosure-chevron" aria-hidden="true" />
+                </summary>
+                <p>{def.body}</p>
+              </details>
+            ))}
           </div>
-        </div>
-
-        <OverCurveChart
-          ariaLabel="Over-wise MAE across overs 1 to 19"
-          series={[
-            {
-              label:
-                curveScope === "test_2026"
-                  ? "XGBoost (Locked 2026 Held-Out MAE)"
-                  : "XGBoost (2-Fold Validation MAE)",
-              color: "#C5FF35",
-              values: curveScope === "test_2026" ? mlTestOverMap : valMlOverMap,
-            },
-            {
-              label: "Run-Rate Baseline (CRR × 20)",
-              color: "#A78BFA",
-              dashed: true,
-              values: curveScope === "test_2026" ? baseTestOverMap : valBaseOverMap,
-            },
-          ]}
-        />
-      </article>
-
-      {/* Section 4: Metric Explanations */}
-      <article className="panel-surface">
-        <h2>Metric Definitions &amp; Interpretation</h2>
-        <div className="metric-defs-grid">
-          {METRIC_DEFINITIONS.map((def) => (
-            <div key={def.term} className="metric-def-card">
-              <h3>{def.term}</h3>
-              <p className="muted">{def.body}</p>
-            </div>
-          ))}
-        </div>
-      </article>
+        </section>
+      </div>
     </section>
   );
 }
