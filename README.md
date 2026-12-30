@@ -2,7 +2,7 @@
 
 A context-aware IPL first-innings score prediction system using machine learning, historical player performance, bowling strength, venue characteristics and real-time match dynamics.
 
-See [WORKFLOW.md](WORKFLOW.md) for the development plan, task assignments, file ownership and merge policy.
+See [WORKFLOW.md](WORKFLOW.md) for the development plan, task assignments, file ownership and merge policy
 
 ## Local Setup
 
