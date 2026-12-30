@@ -42,102 +42,72 @@ function createLeatherTextures(): {
   roughCanvas.height = height;
   const rCtx = roughCanvas.getContext("2d")!;
 
-  // Organic cream-ivory T20 white leather base (not stark plastic white)
+  // Clean bright white-cream T20 cricket ball leather (subtle studio gradient, no dirty blotches)
   const grad = ctx.createLinearGradient(0, 0, 0, height);
-  grad.addColorStop(0, "#d9d4c7");
-  grad.addColorStop(0.25, "#ece8de");
-  grad.addColorStop(0.5, "#f3f0e8");
-  grad.addColorStop(0.75, "#ebe6db");
-  grad.addColorStop(1, "#cfc9ba");
+  grad.addColorStop(0, "#eae8e2");
+  grad.addColorStop(0.25, "#f7f6f2");
+  grad.addColorStop(0.5, "#fbfaf7");
+  grad.addColorStop(0.75, "#f5f3ee");
+  grad.addColorStop(1, "#e2dfd7");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
   bCtx.fillStyle = "#808080";
   bCtx.fillRect(0, 0, width, height);
 
-  // Polished leather base roughness (~0.32 -> grayscale ~82)
-  rCtx.fillStyle = "rgb(86, 86, 86)";
+  // Satin white lacquer polish (~0.30 roughness)
+  rCtx.fillStyle = "rgb(78, 78, 78)";
   rCtx.fillRect(0, 0, width, height);
 
-  // Multi-scale pebble grain leather cells & pores
+  // Ultra-fine pebbled leather micro-grain (subtle tactile feel without noisy spots)
   let seed = 2026;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
 
-  for (let i = 0; i < 11000; i++) {
+  for (let i = 0; i < 16000; i++) {
     const x = rand() * width;
     const y = rand() * height;
-    const r = 0.7 + rand() * 1.8;
-    const dark = rand() > 0.45;
-    ctx.fillStyle = dark ? "rgba(148, 140, 124, 0.16)" : "rgba(255, 252, 245, 0.24)";
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    const r = 0.6 + rand() * 1.1;
+    const dark = rand() > 0.5;
+    ctx.fillStyle = dark ? "rgba(182, 178, 168, 0.09)" : "rgba(255, 255, 255, 0.14)";
+    ctx.fillRect(x, y, r, r);
 
-    const bVal = dark ? Math.floor(104 + rand() * 18) : Math.floor(134 + rand() * 20);
+    const bVal = dark ? Math.floor(114 + rand() * 12) : Math.floor(132 + rand() * 14);
     bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
-    bCtx.beginPath();
-    bCtx.arc(x, y, r, 0, Math.PI * 2);
-    bCtx.fill();
+    bCtx.fillRect(x, y, r, r);
 
-    if (rand() > 0.65) {
-      const rVal = Math.floor(96 + rand() * 48);
+    if (rand() > 0.72) {
+      const rVal = Math.floor(72 + rand() * 34);
       rCtx.fillStyle = `rgb(${rVal},${rVal},${rVal})`;
-      rCtx.fillRect(x, y, r + 1, r + 1);
+      rCtx.fillRect(x, y, r, r);
     }
   }
 
-  // Subtle match wear scuffs (faint turf & soil marks away from brand-new look)
-  for (let s = 0; s < 24; s++) {
-    const sx = rand() * width;
-    const inLowerHalf = s % 2 === 0;
-    const sy = inLowerHalf ? 295 + rand() * 145 : 65 + rand() * 145;
-    const len = 16 + rand() * 34;
-    const angle = (rand() - 0.5) * 0.55;
-    const isGrass = s % 3 === 0;
-    ctx.strokeStyle = isGrass ? "rgba(86, 118, 72, 0.12)" : "rgba(128, 114, 92, 0.13)";
-    ctx.lineWidth = 1.4 + rand() * 2.4;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(sx, sy);
-    ctx.lineTo(sx + Math.cos(angle) * len, sy + Math.sin(angle) * len);
-    ctx.stroke();
+  // Subtle recessed leather seam trough & outer flap stitch lines painted directly onto map for crisp backing
+  const seamY = height / 2;
+  const troughGrad = ctx.createLinearGradient(0, seamY - 34, 0, seamY + 34);
+  troughGrad.addColorStop(0, "rgba(170, 165, 152, 0)");
+  troughGrad.addColorStop(0.22, "rgba(155, 148, 134, 0.14)");
+  troughGrad.addColorStop(0.5, "rgba(120, 114, 98, 0.24)");
+  troughGrad.addColorStop(0.78, "rgba(155, 148, 134, 0.14)");
+  troughGrad.addColorStop(1, "rgba(170, 165, 152, 0)");
+  ctx.fillStyle = troughGrad;
+  ctx.fillRect(0, seamY - 34, width, 68);
 
-    // Scuffs are matte (higher roughness)
-    rCtx.strokeStyle = "rgb(175, 175, 175)";
-    rCtx.lineWidth = 3;
-    rCtx.beginPath();
-    rCtx.moveTo(sx, sy);
-    rCtx.lineTo(sx + Math.cos(angle) * len, sy + Math.sin(angle) * len);
-    rCtx.stroke();
-  }
-
-  // Quarter-seam subtle leather join shadow line
-  ctx.strokeStyle = "rgba(96, 88, 74, 0.12)";
+  // Subtle inner leather join crease
+  ctx.strokeStyle = "rgba(110, 104, 92, 0.22)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(width * 0.5, 0);
-  ctx.lineTo(width * 0.5, height);
+  ctx.moveTo(0, seamY);
+  ctx.lineTo(width, seamY);
   ctx.stroke();
 
-  // Central stitched equator welt channel (matte dark recess beneath 3D stitches)
-  const seamY = height / 2;
-  const seamGrad = ctx.createLinearGradient(0, seamY - 22, 0, seamY + 22);
-  seamGrad.addColorStop(0, "rgba(60, 56, 48, 0)");
-  seamGrad.addColorStop(0.28, "rgba(48, 56, 64, 0.16)");
-  seamGrad.addColorStop(0.5, "rgba(25, 34, 46, 0.24)");
-  seamGrad.addColorStop(0.72, "rgba(48, 56, 64, 0.16)");
-  seamGrad.addColorStop(1, "rgba(60, 56, 48, 0)");
-  ctx.fillStyle = seamGrad;
-  ctx.fillRect(0, seamY - 22, width, 44);
-
-  bCtx.fillStyle = "#b4b4b4";
-  bCtx.fillRect(0, seamY - 16, width, 32);
-
-  rCtx.fillStyle = "rgb(165, 165, 165)";
-  rCtx.fillRect(0, seamY - 18, width, 36);
+  bCtx.fillStyle = "#a8a8a8";
+  bCtx.fillRect(0, seamY - 22, width, 44);
+  rCtx.fillStyle = "rgb(148, 148, 148)";
+  rCtx.fillRect(0, seamY - 22, width, 44);
 
   const map = new THREE.CanvasTexture(colorCanvas);
   map.wrapS = THREE.RepeatWrapping;
@@ -162,17 +132,17 @@ function buildStadiumEnvTexture(renderer: THREE.WebGLRenderer): THREE.WebGLRende
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x070c14);
+  envScene.background = new THREE.Color(0x0b121e);
 
-  // Overhead stadium floodlight tower banks for realistic specular reflections
-  const floodMat = new THREE.MeshBasicMaterial({ color: 0xf4f8ff });
-  const floodWarmMat = new THREE.MeshBasicMaterial({ color: 0xd9f2ec });
-  const bankGeo = new THREE.PlaneGeometry(3.8, 2.1);
+  // Cool white stadium floodlight towers for clean crisp leather specular highlights
+  const floodMat = new THREE.MeshBasicMaterial({ color: 0xf8fbff });
+  const floodSoftMat = new THREE.MeshBasicMaterial({ color: 0xcbe0f5 });
+  const bankGeo = new THREE.PlaneGeometry(4.4, 2.5);
   const bankPositions: [number, number, number, THREE.Material][] = [
-    [6.5, 6.2, 5.5, floodMat],
-    [-6.2, 5.8, 4.8, floodMat],
-    [0.5, 7.2, -5.5, floodWarmMat],
-    [-5.8, 4.6, -5.0, floodWarmMat],
+    [6.5, 6.4, 5.5, floodMat],
+    [-6.2, 5.8, 5.0, floodMat],
+    [0.5, 7.2, -5.5, floodSoftMat],
+    [-5.8, 4.8, -5.2, floodSoftMat],
   ];
   for (const [x, y, z, mat] of bankPositions) {
     const mesh = new THREE.Mesh(bankGeo, mat);
@@ -181,45 +151,45 @@ function buildStadiumEnvTexture(renderer: THREE.WebGLRenderer): THREE.WebGLRende
     envScene.add(mesh);
   }
 
-  // Subtle green outfield ground bounce
-  const turfGeo = new THREE.PlaneGeometry(24, 24);
-  const turfMat = new THREE.MeshBasicMaterial({ color: 0x163826 });
-  const turf = new THREE.Mesh(turfGeo, turfMat);
-  turf.rotation.x = -Math.PI / 2;
-  turf.position.y = -6;
-  envScene.add(turf);
+  // Soft neutral-cool floor bounce (avoids artificial green smudge on bottom)
+  const floorGeo = new THREE.PlaneGeometry(24, 24);
+  const floorMat = new THREE.MeshBasicMaterial({ color: 0x162233 });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -6;
+  envScene.add(floor);
 
   const envRT = pmrem.fromScene(envScene, 0.035);
 
   bankGeo.dispose();
   floodMat.dispose();
-  floodWarmMat.dispose();
-  turfGeo.dispose();
-  turfMat.dispose();
+  floodSoftMat.dispose();
+  floorGeo.dispose();
+  floorMat.dispose();
   pmrem.dispose();
 
   return envRT;
 }
 
-function createRaisedSeamGeometry(ballRadius: number): {
+function createKookaburraSeam(ballRadius: number): {
   group: THREE.Group;
   dispose: () => void;
 } {
   const seamGroup = new THREE.Group();
   const disposables: { dispose: () => void }[] = [];
 
-  // Two twin leather seam welt ridges around the equator
+  // Subtle cream leather center ridge welts flanking equator join
   const weltMat = new THREE.MeshStandardMaterial({
-    color: 0xd7d1c4,
-    roughness: 0.58,
+    color: 0xe6e1d4,
+    roughness: 0.52,
     metalness: 0.02,
   });
   disposables.push(weltMat);
 
-  for (const latOffset of [-0.036, 0.036]) {
+  for (const latOffset of [-0.014, 0.014]) {
     const ringRadius = Math.cos(latOffset) * (ballRadius + 0.002);
     const yPos = Math.sin(latOffset) * ballRadius;
-    const weltGeo = new THREE.TorusGeometry(ringRadius, 0.016, 12, 96);
+    const weltGeo = new THREE.TorusGeometry(ringRadius, 0.016, 10, 96);
     disposables.push(weltGeo);
     const welt = new THREE.Mesh(weltGeo, weltMat);
     welt.rotation.x = Math.PI / 2;
@@ -227,30 +197,44 @@ function createRaisedSeamGeometry(ballRadius: number): {
     seamGroup.add(welt);
   }
 
-  // Actual 3D raised stitched threads (4 parallel rows of 72 stitches = 288 stitches)
-  const stitchCount = 72;
-  const rows: { lat: number; phase: number; tilt: number; isAccent: boolean }[] = [
-    { lat: -0.048, phase: 0, tilt: 0.34, isAccent: false },
-    { lat: -0.018, phase: 0.04, tilt: -0.34, isAccent: true },
-    { lat: 0.018, phase: 0.04, tilt: 0.34, isAccent: true },
-    { lat: 0.048, phase: 0, tilt: -0.34, isAccent: false },
+  // Classic 6-row white cricket ball seam:
+  // - Inner pair: 2 raised cream-white chevron zigzag rows tightly flanking the center ridge
+  // - Outer pairs: 4 raised charcoal-black zigzag stitch rows (2 left, 2 right)
+  const stitchCount = 76;
+  const rows: {
+    lat: number;
+    phase: number;
+    tilt: number;
+    isBlack: boolean;
+    radiusScale: number;
+  }[] = [
+    // Inner center cream-white zigzag seam
+    { lat: -0.022, phase: 0, tilt: 0.52, isBlack: false, radiusScale: 1.012 },
+    { lat: 0.022, phase: Math.PI / stitchCount, tilt: -0.52, isBlack: false, radiusScale: 1.012 },
+    // Mid black zigzag rows
+    { lat: -0.068, phase: 0, tilt: 0.56, isBlack: true, radiusScale: 1.007 },
+    { lat: 0.068, phase: Math.PI / stitchCount, tilt: -0.56, isBlack: true, radiusScale: 1.007 },
+    // Outer black zigzag rows
+    { lat: -0.105, phase: Math.PI / stitchCount, tilt: -0.56, isBlack: true, radiusScale: 1.005 },
+    { lat: 0.105, phase: 0, tilt: 0.56, isBlack: true, radiusScale: 1.005 },
   ];
 
-  const stitchGeo = new THREE.CapsuleGeometry(0.0105, 0.026, 4, 8);
-  const outerStitchMat = new THREE.MeshStandardMaterial({
-    color: 0xf7f5ef,
-    roughness: 0.45,
-    metalness: 0.04,
+  // Build alternating chevron V-zigzag stitches around the sphere
+  const stitchGeo = new THREE.CapsuleGeometry(0.012, 0.036, 4, 8);
+  const creamThreadMat = new THREE.MeshStandardMaterial({
+    color: 0xf4efe1,
+    roughness: 0.42,
+    metalness: 0.02,
   });
-  const innerStitchMat = new THREE.MeshStandardMaterial({
-    color: 0x16302b,
-    roughness: 0.48,
-    metalness: 0.06,
+  const blackThreadMat = new THREE.MeshStandardMaterial({
+    color: 0x111827,
+    roughness: 0.46,
+    metalness: 0.05,
   });
-  disposables.push(stitchGeo, outerStitchMat, innerStitchMat);
+  disposables.push(stitchGeo, creamThreadMat, blackThreadMat);
 
-  const outerMesh = new THREE.InstancedMesh(stitchGeo, outerStitchMat, stitchCount * 2);
-  const innerMesh = new THREE.InstancedMesh(stitchGeo, innerStitchMat, stitchCount * 2);
+  const creamMesh = new THREE.InstancedMesh(stitchGeo, creamThreadMat, stitchCount * 2);
+  const blackMesh = new THREE.InstancedMesh(stitchGeo, blackThreadMat, stitchCount * 4);
 
   const dummy = new THREE.Object3D();
   const normal = new THREE.Vector3();
@@ -258,26 +242,28 @@ function createRaisedSeamGeometry(ballRadius: number): {
   const bitangent = new THREE.Vector3();
   const basis = new THREE.Matrix4();
 
-  let outerIdx = 0;
-  let innerIdx = 0;
+  let creamIdx = 0;
+  let blackIdx = 0;
 
   for (const row of rows) {
     for (let i = 0; i < stitchCount; i++) {
       const lon = (i / stitchCount) * Math.PI * 2 + row.phase;
-      const cosLat = Math.cos(row.lat);
-      const sinLat = Math.sin(row.lat);
-      const r = ballRadius + 0.01;
+      // Alternating chevron direction creates realistic zigzag lock-stitch look
+      const zigAngle = (i % 2 === 0 ? 1 : -1) * row.tilt;
+      const latOffset = (i % 2 === 0 ? 0.005 : -0.005) + row.lat;
+      const cosLat = Math.cos(latOffset);
+      const sinLat = Math.sin(latOffset);
+      const r = ballRadius * row.radiusScale;
 
       normal.set(Math.cos(lon) * cosLat, sinLat, Math.sin(lon) * cosLat).normalize();
       dummy.position.copy(normal).multiplyScalar(r);
 
-      // Align capsule along angled stitch direction tangent to sphere surface
       tangent.set(-Math.sin(lon), 0, Math.cos(lon)).normalize();
       bitangent.crossVectors(normal, tangent).normalize();
       const stitchDir = tangent
         .clone()
-        .multiplyScalar(Math.cos(row.tilt))
-        .addScaledVector(bitangent, Math.sin(row.tilt))
+        .multiplyScalar(Math.cos(zigAngle))
+        .addScaledVector(bitangent, Math.sin(zigAngle))
         .normalize();
       const stitchSide = new THREE.Vector3().crossVectors(normal, stitchDir).normalize();
 
@@ -285,18 +271,18 @@ function createRaisedSeamGeometry(ballRadius: number): {
       dummy.quaternion.setFromRotationMatrix(basis);
       dummy.updateMatrix();
 
-      if (row.isAccent) {
-        innerMesh.setMatrixAt(innerIdx++, dummy.matrix);
+      if (row.isBlack) {
+        blackMesh.setMatrixAt(blackIdx++, dummy.matrix);
       } else {
-        outerMesh.setMatrixAt(outerIdx++, dummy.matrix);
+        creamMesh.setMatrixAt(creamIdx++, dummy.matrix);
       }
     }
   }
 
-  outerMesh.instanceMatrix.needsUpdate = true;
-  innerMesh.instanceMatrix.needsUpdate = true;
-  seamGroup.add(outerMesh);
-  seamGroup.add(innerMesh);
+  creamMesh.instanceMatrix.needsUpdate = true;
+  blackMesh.instanceMatrix.needsUpdate = true;
+  seamGroup.add(creamMesh);
+  seamGroup.add(blackMesh);
 
   return {
     group: seamGroup,
@@ -340,10 +326,10 @@ export default function CricketBall3D() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     renderer.setPixelRatio(dpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.04;
+    renderer.toneMappingExposure = 1.06;
 
-    const width = container.clientWidth || 460;
-    const height = container.clientHeight || 460;
+    const width = container.clientWidth || 520;
+    const height = container.clientHeight || 520;
     renderer.setSize(width, height, false);
     renderer.domElement.className = "cricket-ball-canvas";
     container.appendChild(renderer.domElement);
@@ -352,80 +338,79 @@ export default function CricketBall3D() {
     const envRT = buildStadiumEnvTexture(renderer);
     scene.environment = envRT.texture;
 
-    // Generous framing distance so complete sphere + ground shadow have clear margins
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.0, 6.4);
+    camera.position.set(0, 0.0, 6.2);
 
-    // Three-point floodlight illumination + stadium turf bounce
-    const hemiLight = new THREE.HemisphereLight(0xdce8ff, 0x163826, 0.55);
+    // Balanced stadium floodlight lighting (bright crisp top-key + soft dark-navy fill)
+    const hemiLight = new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.72);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
-    keyLight.position.set(4.6, 5.4, 4.8);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.05);
+    keyLight.position.set(4.6, 5.2, 5.2);
     scene.add(keyLight);
 
-    const rimTeal = new THREE.PointLight(0x00d4aa, 4.2, 16);
-    rimTeal.position.set(-4.6, 1.8, -3.0);
-    scene.add(rimTeal);
+    const rimCool = new THREE.PointLight(0x94e2d5, 2.2, 16);
+    rimCool.position.set(-4.8, 1.8, -3.2);
+    scene.add(rimCool);
 
-    const turfBounce = new THREE.PointLight(0x34d399, 1.25, 10);
-    turfBounce.position.set(1.2, -3.6, 1.6);
-    scene.add(turfBounce);
+    const bottomFill = new THREE.PointLight(0x475569, 1.1, 12);
+    bottomFill.position.set(0.6, -4.0, 2.4);
+    scene.add(bottomFill);
 
-    const ballRadius = 1.32;
+    const ballRadius = 1.56;
     const { map, bumpMap, roughnessMap } = createLeatherTextures();
     const sphereGeo = new THREE.SphereGeometry(ballRadius, 72, 72);
     const ballMat = new THREE.MeshPhysicalMaterial({
       map,
       bumpMap,
-      bumpScale: 0.055,
+      bumpScale: 0.032,
       roughnessMap,
-      roughness: 0.72,
+      roughness: 0.65,
       metalness: 0.02,
-      clearcoat: 0.36,
+      clearcoat: 0.34,
       clearcoatRoughness: 0.28,
-      envMapIntensity: 0.9,
+      envMapIntensity: 0.85,
     });
 
     const parallaxGroup = new THREE.Group();
     const axisGroup = new THREE.Group();
-    // Diagonal seam presentation
-    axisGroup.rotation.z = 0.56;
-    axisGroup.rotation.x = 0.28;
+    // Iconic diagonal pitch presentation (vertical-diagonal curved seam arc)
+    axisGroup.rotation.z = 1.18;
+    axisGroup.rotation.x = 0.24;
 
     const spinGroup = new THREE.Group();
     const ballMesh = new THREE.Mesh(sphereGeo, ballMat);
     spinGroup.add(ballMesh);
 
-    const raisedSeam = createRaisedSeamGeometry(ballRadius);
-    spinGroup.add(raisedSeam.group);
+    const seam = createKookaburraSeam(ballRadius);
+    spinGroup.add(seam.group);
 
     axisGroup.add(spinGroup);
     parallaxGroup.add(axisGroup);
     scene.add(parallaxGroup);
 
-    // Layered soft ground shadow disc safely below ball without clipping
+    // Subtle diffused shadow safely below the sphere
     const shadowCanvas = document.createElement("canvas");
     shadowCanvas.width = 256;
     shadowCanvas.height = 256;
     const sCtx = shadowCanvas.getContext("2d")!;
-    const sGrad = sCtx.createRadialGradient(128, 128, 10, 128, 128, 122);
-    sGrad.addColorStop(0, "rgba(2, 6, 14, 0.65)");
-    sGrad.addColorStop(0.55, "rgba(2, 6, 14, 0.26)");
+    const sGrad = sCtx.createRadialGradient(128, 128, 12, 128, 128, 122);
+    sGrad.addColorStop(0, "rgba(2, 6, 14, 0.58)");
+    sGrad.addColorStop(0.55, "rgba(2, 6, 14, 0.22)");
     sGrad.addColorStop(1, "rgba(2, 6, 14, 0)");
     sCtx.fillStyle = sGrad;
     sCtx.fillRect(0, 0, 256, 256);
 
     const shadowTex = new THREE.CanvasTexture(shadowCanvas);
-    const shadowGeo = new THREE.PlaneGeometry(3.0, 0.82);
+    const shadowGeo = new THREE.PlaneGeometry(3.2, 0.82);
     const shadowMat = new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.85,
+      opacity: 0.8,
     });
     const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
-    shadowPlane.position.set(0, -1.62, -0.15);
+    shadowPlane.position.set(0, -1.78, -0.15);
     scene.add(shadowPlane);
 
     let pointerX = 0;
@@ -441,8 +426,8 @@ export default function CricketBall3D() {
     };
 
     const handleResize = () => {
-      const w = container.clientWidth || 460;
-      const h = container.clientHeight || 460;
+      const w = container.clientWidth || 520;
+      const h = container.clientHeight || 520;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
@@ -476,20 +461,19 @@ export default function CricketBall3D() {
       lastTime = now;
       elapsed += delta;
 
-      // Smooth diagonal spin around inclined seam axis
-      spinGroup.rotation.y += delta * 0.42;
+      // Fast, smooth diagonal delivery spin
+      spinGroup.rotation.y += delta * 1.35;
+      spinGroup.rotation.x = Math.sin(elapsed * 0.85) * 0.14;
 
-      // Gentle vertical levitation with proportional shadow response
-      const bob = Math.sin(elapsed * 1.25) * 0.048;
+      const bob = Math.sin(elapsed * 1.5) * 0.045;
       parallaxGroup.position.y = bob;
-      const shadowScale = 1 - bob * 1.4;
+      const shadowScale = 1 - bob * 1.25;
       shadowPlane.scale.set(shadowScale, shadowScale, 1);
-      shadowMat.opacity = 0.84 - bob * 1.1;
+      shadowMat.opacity = 0.8 - bob * 0.9;
 
-      // Frame-rate-independent damped cursor parallax
-      const damp = 1 - Math.exp(-delta * 4.5);
-      parallaxGroup.rotation.y += (pointerX * 0.24 - parallaxGroup.rotation.y) * damp;
-      parallaxGroup.rotation.x += (pointerY * 0.16 - parallaxGroup.rotation.x) * damp;
+      const damp = 1 - Math.exp(-delta * 5.0);
+      parallaxGroup.rotation.y += (pointerX * 0.25 - parallaxGroup.rotation.y) * damp;
+      parallaxGroup.rotation.x += (pointerY * 0.18 - parallaxGroup.rotation.x) * damp;
 
       renderer.render(scene, camera);
       setWebglReady((prev) => (prev ? prev : true));
@@ -501,7 +485,7 @@ export default function CricketBall3D() {
       observer?.disconnect();
       window.removeEventListener("mousemove", handlePointerMove);
       window.removeEventListener("resize", handleResize);
-      raisedSeam.dispose();
+      seam.dispose();
       sphereGeo.dispose();
       ballMat.dispose();
       shadowGeo.dispose();
