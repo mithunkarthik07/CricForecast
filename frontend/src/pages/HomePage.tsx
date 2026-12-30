@@ -1,11 +1,13 @@
-import { Suspense, lazy } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { Suspense, lazy, useState } from "react";
+import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { motion } from "framer-motion";
+import { AnalyticsTabId } from "../App";
 import { AnimatedCounter } from "../components/AnimatedCounter";
-import { SeamDivider } from "../components/CricketMotifs";
 import { ImageAccordion } from "../components/ImageAccordion";
 import { StaticCricketBallSvg } from "../components/StaticCricketBallSvg";
-import { HELD_OUT_2026_RESULTS, VERIFIED_MATCH_REPLAY_1527691 } from "../data/mockData";
+import { TeamBadge } from "../components/TeamBadge";
+import { HELD_OUT_2026_RESULTS } from "../data/mockData";
+import { PredictorTransferState } from "./PredictorPage";
 import { PageId } from "../types";
 
 const CricketBall3D = lazy(() => import("../components/CricketBall3D"));
@@ -13,85 +15,139 @@ const ParticleTransition = lazy(() => import("../components/ParticleTransition")
 
 interface HomePageProps {
   onNavigate: (page: PageId) => void;
+  onOpenPredictorDemo?: (preset: PredictorTransferState) => void;
+  onOpenAnalyticsTab?: (tab: AnalyticsTabId) => void;
 }
 
-const DEMO_SPARKLINE = [174, 186, 183, 198, 195, 206, 203, 212];
+const FORECAST_FACTORS = [
+  {
+    num: "01",
+    title: "Wickets in hand",
+    body: "Teams with 7–9 wickets left after over 15 regularly accelerate well past their current run rate. Losing early wickets caps how aggressively batters can swing late.",
+    tag: "Direct input",
+  },
+  {
+    num: "02",
+    title: "Batters at the crease",
+    body: "Runs scored and balls faced distinguish settled finishers from incoming batters, blended with historical Cricsheet scoring rates whenever records exist.",
+    tag: "Direct input",
+  },
+  {
+    num: "03",
+    title: "Remaining batting depth",
+    body: "Historical priors capture how each franchise scores from comparable overs and wicket counts, reflecting depth beyond the current batting pair.",
+    tag: "Historical context",
+  },
+  {
+    num: "04",
+    title: "Opposition bowling strength",
+    body: "The model incorporates pre-match opposition bowling containment tendencies derived from earlier seasons without leaking future match results.",
+    tag: "Historical context",
+  },
+  {
+    num: "05",
+    title: "Venue characteristics",
+    body: "High-scoring grounds such as Bengaluru and Kolkata behave differently from slower surfaces in Chennai and Lucknow when projecting remaining overs.",
+    tag: "Direct input + prior",
+  },
+  {
+    num: "06",
+    title: "Remaining overs",
+    body: "Predictions are anchored to completed overs 1–19: early overs lean more heavily on historical pace while late overs narrow around the live crease state.",
+    tag: "Direct input",
+  },
+];
 
-export function HomePage({ onNavigate }: HomePageProps) {
-  const replay = VERIFIED_MATCH_REPLAY_1527691;
-  const ov12 = replay.points.find((p) => p.over === 12) ?? replay.points[3];
+export function HomePage({
+  onNavigate,
+  onOpenPredictorDemo,
+  onOpenAnalyticsTab,
+}: HomePageProps) {
+  const [openFactorIdx, setOpenFactorIdx] = useState(0);
 
   const handleGo = (page: PageId) => {
     onNavigate(page);
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "auto" });
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const openDemoMatch = () => {
+    const demoPreset: PredictorTransferState = {
+      batting_team: "Royal Challengers Bengaluru",
+      bowling_team: "Chennai Super Kings",
+      venue: "M. Chinnaswamy Stadium",
+      overs_completed: 15,
+      current_score: 150,
+      wickets_lost: 3,
+      batter_a: "V Kohli",
+      runs_a: 78,
+      balls_a: 45,
+      batter_b: "TH David",
+      runs_b: 24,
+      balls_b: 12,
+    };
+    if (onOpenPredictorDemo) {
+      onOpenPredictorDemo(demoPreset);
+    } else {
+      handleGo("predictor");
     }
   };
 
   return (
     <div className="home-root" aria-labelledby="home-heading">
-      {/* SECTION 1: HERO + CURVED ORANGE MOTION TRAILS + DEMO SCOREBOARD */}
-      <section className="hero-viewport">
-        {/* Sweeping curved orange speed ribbons behind the 3D ball matching the reference */}
+      {/* A. CINEMATIC BLACK HERO (~68-74vh desktop so scoreboard below stays visible) */}
+      <section className="hero-dark">
         <svg
-          viewBox="0 0 1440 760"
+          viewBox="0 0 1440 680"
           preserveAspectRatio="xMidYMid slice"
-          className="hero-motion-trails"
+          className="hero-orange-trails"
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="trailOrangeStrong" x1="0%" y1="90%" x2="100%" y2="10%">
+            <linearGradient id="hybTrailA" x1="0%" y1="90%" x2="100%" y2="10%">
               <stop offset="0%" stopColor="#FF6500" stopOpacity="0" />
-              <stop offset="28%" stopColor="#FF6500" stopOpacity="0.65" />
-              <stop offset="68%" stopColor="#FF8533" stopOpacity="0.92" />
-              <stop offset="100%" stopColor="#FF6500" stopOpacity="0.08" />
+              <stop offset="30%" stopColor="#FF6500" stopOpacity="0.62" />
+              <stop offset="72%" stopColor="#FF8533" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#FF6500" stopOpacity="0.06" />
             </linearGradient>
-            <linearGradient id="trailOrangeSoft" x1="10%" y1="85%" x2="95%" y2="20%">
+            <linearGradient id="hybTrailB" x1="10%" y1="85%" x2="95%" y2="20%">
               <stop offset="0%" stopColor="#FF6500" stopOpacity="0" />
-              <stop offset="40%" stopColor="#FF6500" stopOpacity="0.28" />
-              <stop offset="76%" stopColor="#FF8533" stopOpacity="0.52" />
+              <stop offset="44%" stopColor="#FF6500" stopOpacity="0.28" />
+              <stop offset="78%" stopColor="#FF8533" stopOpacity="0.52" />
               <stop offset="100%" stopColor="#FF6500" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path
-            d="M-60 690 C 320 640, 780 610, 1140 480 C 1340 405, 1425 270, 1280 120"
+            d="M-60 615 C 340 570, 770 535, 1130 420 C 1335 350, 1410 230, 1270 95"
             fill="none"
-            stroke="url(#trailOrangeStrong)"
-            strokeWidth="2.4"
+            stroke="url(#hybTrailA)"
+            strokeWidth="2.3"
           />
           <path
-            d="M-40 706 C 360 655, 810 622, 1175 492 C 1360 422, 1445 288, 1300 135"
+            d="M-30 632 C 365 588, 795 552, 1165 435 C 1360 366, 1435 245, 1295 112"
             fill="none"
-            stroke="url(#trailOrangeSoft)"
+            stroke="url(#hybTrailB)"
+            strokeWidth="1.4"
+          />
+          <path
+            d="M120 652 C 500 605, 865 568, 1210 452 C 1385 388, 1448 272, 1312 138"
+            fill="none"
+            stroke="url(#hybTrailA)"
+            strokeWidth="1.1"
+          />
+          <path
+            d="M840 135 C 1075 95, 1285 130, 1380 245 C 1435 315, 1385 400, 1265 435"
+            fill="none"
+            stroke="url(#hybTrailB)"
             strokeWidth="1.5"
-          />
-          <path
-            d="M40 726 C 420 668, 860 628, 1210 502 C 1385 436, 1455 312, 1320 158"
-            fill="none"
-            stroke="url(#trailOrangeStrong)"
-            strokeWidth="1.2"
-          />
-          <path
-            d="M190 742 C 560 682, 920 638, 1245 516 C 1410 450, 1475 335, 1340 190"
-            fill="none"
-            stroke="url(#trailOrangeSoft)"
-            strokeWidth="4.2"
-            opacity="0.32"
-          />
-          <path
-            d="M840 165 C 1080 120, 1295 155, 1390 275 C 1455 360, 1395 450, 1265 485"
-            fill="none"
-            stroke="url(#trailOrangeSoft)"
-            strokeWidth="1.6"
           />
         </svg>
 
         <div className="container hero-grid">
           <motion.div
             className="hero-copy"
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           >
             <h1
               id="home-heading"
@@ -100,270 +156,171 @@ export function HomePage({ onNavigate }: HomePageProps) {
             >
               Every over<span className="text-orange" aria-hidden="true">.</span>
               <br />
-              A smarter
-              <br />
-              prediction<span className="text-orange" aria-hidden="true">.</span>
+              A smarter prediction<span className="text-orange" aria-hidden="true">.</span>
             </h1>
             <p className="hero-subtitle">
-              Forecast the final score as the match unfolds.
+              Forecast the IPL first-innings total as the match unfolds.
             </p>
-
             <div className="hero-actions">
               <button
                 type="button"
-                className="btn-primary"
+                className="btn-orange"
                 onClick={() => handleGo("predictor")}
               >
-                <span>Start prediction</span>
-                <ArrowUpRight size={17} aria-hidden="true" />
+                <span>Start Prediction</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
               </button>
               <button
                 type="button"
-                className="btn-text-link"
+                className="btn-hero-link"
                 onClick={() => handleGo("analytics")}
               >
-                Explore analytics
+                Explore Analytics
               </button>
             </div>
           </motion.div>
 
-          <div className="hero-visual">
+          <div className="hero-ball-col">
             <Suspense fallback={<StaticCricketBallSvg />}>
               <CricketBall3D />
             </Suspense>
           </div>
         </div>
+      </section>
 
-        {/* Full-width Demo Broadcast Scoreboard Strip anchored at bottom of hero */}
-        <div className="hero-demo-strip-wrap">
-          <div className="container hero-demo-strip tabular-nums" role="region" aria-label="Demo forecast scoreboard">
-            <div className="demo-strip-cell">
-              <span className="demo-strip-label">Demo match</span>
-              <strong className="demo-strip-value">RCB vs CSK</strong>
+      {/* B. FULL-WIDTH WHITE DEMO SCOREBOARD STRIP */}
+      <section className="demo-scoreboard-band" aria-label="Demo forecast scoreboard (illustrative)">
+        <div className="container demo-scoreboard-grid">
+          <div className="demo-sb-cell">
+            <span className="demo-sb-label">Demo Match (Illustrative)</span>
+            <div className="demo-sb-teams">
+              <TeamBadge team="Royal Challengers Bengaluru" size="md" />
+              <span className="demo-sb-vs">vs</span>
+              <TeamBadge team="Chennai Super Kings" size="md" />
             </div>
-            <div className="demo-strip-cell">
-              <span className="demo-strip-label">After 15 overs</span>
-              <strong className="demo-strip-value">150/3</strong>
-            </div>
-            <div className="demo-strip-cell">
-              <span className="demo-strip-label">Run-rate projection</span>
-              <strong className="demo-strip-value">200</strong>
-            </div>
-            <div className="demo-strip-cell">
-              <span className="demo-strip-label">CricForecast</span>
-              <strong className="demo-strip-value text-orange">212</strong>
-            </div>
-            <div className="demo-strip-sparkline" aria-hidden="true">
-              <svg viewBox="0 0 180 42" className="demo-spark-svg">
-                <path
-                  d={DEMO_SPARKLINE.map((v, i) => {
-                    const x = 6 + (i / (DEMO_SPARKLINE.length - 1)) * 164;
-                    const y = 36 - ((v - 170) / 46) * 28;
-                    return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
-                  }).join(" ")}
-                  fill="none"
-                  stroke="#FF6500"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <circle
-                  cx={6 + 164}
-                  cy={36 - ((DEMO_SPARKLINE[DEMO_SPARKLINE.length - 1] - 170) / 46) * 28}
-                  r="4"
-                  fill="#FF6500"
-                />
-              </svg>
-            </div>
+          </div>
+
+          <div className="demo-sb-cell">
+            <span className="demo-sb-label">15 Overs</span>
+            <strong className="demo-sb-num tabular-nums">150/3</strong>
+          </div>
+
+          <div className="demo-sb-cell">
+            <span className="demo-sb-label">Run-rate Projection</span>
+            <strong className="demo-sb-num tabular-nums">200</strong>
+          </div>
+
+          <div className="demo-sb-cell">
+            <span className="demo-sb-label">CricForecast</span>
+            <strong className="demo-sb-num text-orange tabular-nums">
+              <AnimatedCounter value={212} durationMs={480} />
+            </strong>
+          </div>
+
+          <div className="demo-sb-action">
+            <button type="button" className="btn-dark-inline" onClick={openDemoMatch}>
+              <span>Open in Predictor</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
           </div>
         </div>
       </section>
 
-      {/* SECTION 2: HOW IT WORKS (3-STEP SCROLL STORY) */}
+      {/* C. EDITORIAL TWO-COLUMN: WHAT CHANGES THE FORECAST? */}
+      <section className="home-band band-offwhite" aria-labelledby="factors-heading">
+        <div className="container factors-split">
+          <div className="factors-intro">
+            <span className="kicker-orange">Match intelligence</span>
+            <h2 id="factors-heading">What changes the forecast?</h2>
+            <p className="text-muted-dark">
+              Run-rate multiplication assumes every over looks the same. CricForecast weighs six
+              match and historical factors together before projecting the final score.
+            </p>
+          </div>
+
+          <div className="factors-accordion">
+            {FORECAST_FACTORS.map((item, idx) => {
+              const isOpen = openFactorIdx === idx;
+              return (
+                <div key={item.num} className={`factor-row ${isOpen ? "is-open" : ""}`}>
+                  <button
+                    type="button"
+                    className="factor-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFactorIdx(isOpen ? -1 : idx)}
+                  >
+                    <span className="factor-num tabular-nums">{item.num}.</span>
+                    <span className="factor-title">{item.title}</span>
+                    <Plus size={18} className="factor-plus" aria-hidden="true" />
+                  </button>
+                  {isOpen && (
+                    <div className="factor-body">
+                      <p>{item.body}</p>
+                      <span className="factor-scope-note">{item.tag}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* D. HOW IT WORKS (3-STAGE SCROLL ANIMATION) */}
       <Suspense fallback={null}>
         <ParticleTransition />
       </Suspense>
 
-      {/* SECTION 3: VERIFIED 2026 MATCH COMPARISON */}
-      <SeamDivider />
-      <section className="home-section" aria-labelledby="comparison-heading">
-        <div className="container comparison-split">
-          <div className="comparison-narrative">
-            <span className="editorial-kicker">Verified 2026 evaluation replay</span>
-            <h2 id="comparison-heading">Why run rate alone misreads IPL innings</h2>
-            <p className="muted">
-              In IPL 2026 Match #{replay.matchId} ({replay.battingTeam} vs {replay.bowlingTeam} at{" "}
-              {replay.venue}, {replay.date}), {replay.battingTeam} were <strong>{ov12.score}</strong>{" "}
-              after 12 overs and finished on <strong>{replay.actualFinalScore}</strong>. Simply
-              multiplying current run rate by 20 missed the acceleration with nine wickets in hand.
-            </p>
-
-            <div className="replay-kpi-strip">
-              <div className="replay-kpi-col">
-                <span className="replay-stat-label">Actual final score</span>
-                <strong className="replay-stat-value tabular-nums">
-                  <AnimatedCounter value={replay.actualFinalScore} />
-                </strong>
-              </div>
-              <div className="replay-kpi-col">
-                <span className="replay-stat-label">CricForecast at Ov 12</span>
-                <strong className="replay-stat-value text-orange tabular-nums">
-                  <AnimatedCounter value={ov12.ml} decimals={1} />
-                </strong>
-              </div>
-              <div className="replay-kpi-col">
-                <span className="replay-stat-label">Run-rate at Ov 12</span>
-                <strong className="replay-stat-value text-muted-val tabular-nums">
-                  <AnimatedCounter value={ov12.baseline} decimals={1} />
-                </strong>
-              </div>
-            </div>
-
-            <p className="chart-caption">
-              Match average error:{" "}
-              <strong className="tabular-nums">{replay.mlMae.toFixed(2)} runs</strong> vs run-rate
-              projection <strong className="tabular-nums">{replay.baselineMae.toFixed(2)} runs</strong>.
-            </p>
-          </div>
-
-          <div className="comparison-visual-panel">
-            <div className="panel-top-bar">
-              <span>{replay.battingTeam} vs {replay.bowlingTeam}</span>
-              <span className="badge-soft tabular-nums">Actual: {replay.actualFinalScore}</span>
-            </div>
-            <svg
-              viewBox="0 0 560 250"
-              className="replay-svg"
-              role="img"
-              aria-label="Verified 2026 match over-by-over forecast comparison"
-            >
-              {[170, 190, 210, 230].map((v) => {
-                const y = 210 - ((v - 165) / 65) * 175;
-                return (
-                  <g key={v}>
-                    <line x1={44} y1={y} x2={540} y2={y} className="chart-grid" />
-                    <text x={36} y={y + 4} textAnchor="end" className="chart-axis-text">
-                      {v}
-                    </text>
-                  </g>
-                );
-              })}
-              <line
-                x1={44}
-                y1={210 - ((replay.actualFinalScore - 165) / 65) * 175}
-                x2={540}
-                y2={210 - ((replay.actualFinalScore - 165) / 65) * 175}
-                stroke="#A3A3A3"
-                strokeWidth="1.5"
-                strokeDasharray="4 4"
-              />
-              <path
-                d={replay.points
-                  .map((pt, i) => {
-                    const x = 44 + ((pt.over - 3) / 16) * 496;
-                    const y = 210 - ((pt.baseline - 165) / 65) * 175;
-                    return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
-                  })
-                  .join(" ")}
-                fill="none"
-                stroke="#FAFAFA"
-                strokeOpacity="0.45"
-                strokeWidth="2"
-                strokeDasharray="6 5"
-              />
-              <path
-                d={replay.points
-                  .map((pt, i) => {
-                    const x = 44 + ((pt.over - 3) / 16) * 496;
-                    const y = 210 - ((pt.ml - 165) / 65) * 175;
-                    return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
-                  })
-                  .join(" ")}
-                fill="none"
-                stroke="#FF6500"
-                strokeWidth="3"
-              />
-              {replay.points.map((pt) => {
-                const x = 44 + ((pt.over - 3) / 16) * 496;
-                const yMl = 210 - ((pt.ml - 165) / 65) * 175;
-                const yBase = 210 - ((pt.baseline - 165) / 65) * 175;
-                return (
-                  <g key={pt.over}>
-                    <circle cx={x} cy={yBase} r="3.5" fill="#A3A3A3" />
-                    <circle cx={x} cy={yMl} r="5" fill="#FF6500" stroke="#080808" strokeWidth="1.5" />
-                    <text x={x} y={236} textAnchor="middle" className="chart-axis-text">
-                      Ov {pt.over}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-            <div className="replay-legend">
-              <span className="legend-chip"><span className="dot-orange" /> CricForecast ML</span>
-              <span className="legend-chip"><span className="dot-muted" /> Run-Rate Projection</span>
-              <span className="legend-chip"><span className="dot-sub" /> Actual ({replay.actualFinalScore})</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: PROJECT STATISTICS (CLEAN EDITORIAL STRIP) */}
-      <SeamDivider />
-      <section className="home-section" aria-labelledby="stats-heading">
+      {/* E. DARK PROJECT STATISTICS STRIP */}
+      <section className="stats-dark-band" aria-labelledby="stats-heading">
         <div className="container">
-          <div className="section-intro">
-            <span className="editorial-kicker">Project statistics</span>
-            <h2 id="stats-heading">Verified dataset scale and out-of-sample accuracy</h2>
+          <div className="stats-dark-head">
+            <span className="kicker-orange">Verified metrics</span>
+            <h2 id="stats-heading">Trained and evaluated on real IPL innings</h2>
           </div>
 
-          <div className="stats-editorial-5">
-            <div className="stats-editorial-item">
-              <span className="stat-label">Historical IPL matches</span>
-              <strong className="stat-number">
+          <div className="stats-dark-grid tabular-nums">
+            <div className="stats-dark-cell">
+              <span className="stats-dark-label">Historical matches</span>
+              <strong className="stats-dark-val">
                 <AnimatedCounter value={HELD_OUT_2026_RESULTS.archiveMatches} />
               </strong>
-              <span className="stat-note">2008–2026 Cricsheet archive</span>
+              <span className="stats-dark-note">2008–2026 Cricsheet archive</span>
             </div>
-
-            <div className="stats-editorial-item">
-              <span className="stat-label">Eligible training matches</span>
-              <strong className="stat-number">
+            <div className="stats-dark-cell">
+              <span className="stats-dark-label">Training matches</span>
+              <strong className="stats-dark-val">
                 <AnimatedCounter value={HELD_OUT_2026_RESULTS.refitMatches} />
               </strong>
-              <span className="stat-note">
-                {HELD_OUT_2026_RESULTS.refitRows.toLocaleString()} production snapshots
-              </span>
+              <span className="stats-dark-note">Production refit dataset</span>
             </div>
-
-            <div className="stats-editorial-item">
-              <span className="stat-label">Validation MAE</span>
-              <strong className="stat-number">
+            <div className="stats-dark-cell">
+              <span className="stats-dark-label">Validation MAE</span>
+              <strong className="stats-dark-val">
                 <AnimatedCounter value={16.0} decimals={2} suffix=" runs" />
               </strong>
-              <span className="stat-note">2024 &amp; 2025 chronological folds</span>
+              <span className="stats-dark-note">2024 &amp; 2025 folds</span>
             </div>
-
-            <div className="stats-editorial-item">
-              <span className="stat-label">2026 evaluation MAE</span>
-              <strong className="stat-number text-orange">
+            <div className="stats-dark-cell">
+              <span className="stats-dark-label">2026 evaluation MAE</span>
+              <strong className="stats-dark-val text-orange">
                 <AnimatedCounter value={HELD_OUT_2026_RESULTS.mlModel.mae} decimals={2} suffix=" runs" />
               </strong>
-              <span className="stat-note">{HELD_OUT_2026_RESULTS.testMatches} out-of-sample matches</span>
+              <span className="stats-dark-note">{HELD_OUT_2026_RESULTS.testMatches} matches</span>
             </div>
-
-            <div className="stats-editorial-item">
-              <span className="stat-label">Lower MAE than baseline</span>
-              <strong className="stat-number">
+            <div className="stats-dark-cell">
+              <span className="stats-dark-label">Lower error vs run rate</span>
+              <strong className="stats-dark-val">
                 <AnimatedCounter value={HELD_OUT_2026_RESULTS.maeImprovement} decimals={2} suffix=" runs" />
               </strong>
-              <span className="stat-note">vs {HELD_OUT_2026_RESULTS.baseline.mae} run-rate MAE</span>
+              <span className="stats-dark-note">vs {HELD_OUT_2026_RESULTS.baseline.mae} baseline</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 5: ANALYTICS EXPLORER (IMAGE ACCORDION) */}
-      <ImageAccordion onNavigate={handleGo} />
+      {/* F. EXPLORE ANALYTICS IMAGE ACCORDION */}
+      <ImageAccordion onNavigate={handleGo} onOpenAnalyticsTab={onOpenAnalyticsTab} />
     </div>
   );
 }

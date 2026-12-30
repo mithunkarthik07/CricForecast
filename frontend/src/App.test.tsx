@@ -13,7 +13,7 @@ describe("CricForecast Frontend", () => {
       screen.getByRole("heading", { name: /Every over\./i })
     ).toBeInTheDocument();
     expect(screen.getByRole("region", { name: /Demo forecast scoreboard/i })).toHaveTextContent(
-      "RCB vs CSK"
+      /RCB\s*vs\s*CSK/i
     );
     expect(screen.getAllByText(/Cricsheet/i).length).toBeGreaterThan(0);
 
@@ -35,7 +35,7 @@ describe("CricForecast Frontend", () => {
     expect(screen.getAllByText(/Curated Historical Features/i).length).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: "About" }));
-    expect(screen.getByRole("heading", { name: /About CricForecast/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Behind CricForecast/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /github\.com\/mithunkarthik07\/CricForecast/i })).toBeInTheDocument();
   });
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { motion } from "framer-motion";
 import { PageId } from "../types";
 import { CricLogo } from "./CricLogo";
@@ -18,15 +18,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ currentPage, onNavigate }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -45,10 +37,8 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
     }
   };
 
-  const isTransparentTop = currentPage === "home" && !scrolled && !mobileOpen;
-
   return (
-    <header className={`site-header ${isTransparentTop ? "header-transparent" : "header-frosted"}`}>
+    <header className="site-header">
       <div className="header-inner">
         <button
           type="button"
@@ -56,7 +46,7 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
           onClick={() => handleNav("home")}
           aria-label="CricForecast Home"
         >
-          <CricLogo size={32} />
+          <CricLogo size={28} />
           <span className="brand-wordmark">CricForecast</span>
         </button>
 
@@ -75,9 +65,9 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
                     <span>{item.label}</span>
                     {active && (
                       <motion.span
-                        layoutId="nav-active-pill"
+                        layoutId="nav-active-underline"
                         className="nav-active-bar"
-                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                       />
                     )}
                   </button>
@@ -88,16 +78,6 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
         </nav>
 
         <div className="header-actions">
-          <button
-            type="button"
-            className="btn-nav-outline"
-            onClick={() => handleNav("predictor")}
-            aria-label="Open predictor"
-          >
-            <span>Open predictor</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </button>
-
           <button
             type="button"
             className="mobile-menu-toggle"
@@ -112,7 +92,12 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
       </div>
 
       {mobileOpen && (
-        <div id="mobile-nav-drawer" className="mobile-drawer" role="region" aria-label="Mobile navigation">
+        <div
+          id="mobile-nav-drawer"
+          className="mobile-drawer"
+          role="region"
+          aria-label="Mobile navigation"
+        >
           <ul className="mobile-nav-list">
             {NAV_ITEMS.map((item) => {
               const active = currentPage === item.id;
@@ -130,14 +115,6 @@ export function Navbar({ currentPage, onNavigate }: NavbarProps) {
               );
             })}
           </ul>
-          <button
-            type="button"
-            className="btn-primary mobile-drawer-cta"
-            onClick={() => handleNav("predictor")}
-          >
-            <span>Open predictor</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </button>
         </div>
       )}
     </header>

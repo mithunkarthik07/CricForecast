@@ -11,22 +11,23 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
 
   if (points.length === 0) {
     return (
-      <div className="empty-state-chart-clean" role="status" data-testid="timeline-empty">
-        <LineChart size={20} className="empty-chart-icon" aria-hidden="true" />
+      <div className="prog-empty-white" role="status" data-testid="timeline-empty">
+        <LineChart size={20} aria-hidden="true" />
         <p>
-          Submit any over to plot the opening point, then step forward through later overs to trace
-          the forecast curve.
+          No overs logged in this session yet. Submit a prediction to plot the opening point, then
+          update <strong>Overs Completed</strong> and <strong>Current Score</strong> to trace the
+          trajectory.
         </p>
       </div>
     );
   }
 
-  const width = 640;
-  const height = 264;
-  const padLeft = 48;
-  const padRight = 22;
-  const padTop = 22;
-  const padBottom = 38;
+  const width = 920;
+  const height = 280;
+  const padLeft = 52;
+  const padRight = 28;
+  const padTop = 24;
+  const padBottom = 40;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
@@ -58,34 +59,36 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
 
   const yTicks = [minY, minY + ySpan * 0.5, maxY];
   const activePoint =
-    hoveredOver !== null ? points.find((p) => p.overs_completed === hoveredOver) : points[points.length - 1];
+    hoveredOver !== null
+      ? points.find((p) => p.overs_completed === hoveredOver)
+      : points[points.length - 1];
 
   return (
-    <div className="chart-wrap">
-      <div className="chart-legend" aria-label="Chart legend">
-        <span className="legend-item">
-          <span className="dot-orange" aria-hidden="true" />
-          CricForecast Prediction (solid)
+    <div className="prog-chart-wrap">
+      <div className="prog-chart-legend" aria-label="Chart legend">
+        <span>
+          <i className="dot-solid-orange" aria-hidden="true" />
+          CricForecast ML (solid)
         </span>
-        <span className="legend-item">
-          <span className="dot-muted" aria-hidden="true" />
-          Run-Rate Projection (dashed)
+        <span>
+          <i className="dot-dashed-charcoal" aria-hidden="true" />
+          Run-rate projection (dashed)
         </span>
       </div>
 
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="progression-svg"
+        className="prog-svg-white"
         role="img"
-        aria-label={`In-match forecast progression across ${points.length} recorded over(s)`}
+        aria-label={`Forecast progression across ${points.length} recorded over(s)`}
         data-testid="progression-chart"
       >
         {yTicks.map((tick) => {
           const y = yForScore(tick);
           return (
             <g key={tick}>
-              <line x1={padLeft} y1={y} x2={width - padRight} y2={y} className="chart-grid" />
-              <text x={padLeft - 8} y={y + 4} textAnchor="end" className="chart-axis-text">
+              <line x1={padLeft} y1={y} x2={width - padRight} y2={y} className="chart-grid-light" />
+              <text x={padLeft - 10} y={y + 4} textAnchor="end" className="chart-axis-light">
                 {Math.round(tick)}
               </text>
             </g>
@@ -96,60 +99,77 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
           <text
             key={ov}
             x={xForOver(ov)}
-            y={height - 10}
+            y={height - 12}
             textAnchor="middle"
-            className="chart-axis-text"
+            className="chart-axis-light"
           >
             Ov {ov}
           </text>
         ))}
 
-        {points.length === 1 && (() => {
-          const only = points[0];
-          const cx = xForOver(only.overs_completed);
-          const cyMl = yForScore(only.predicted_final_score);
-          const cyRr = yForScore(only.run_rate_projection);
-          return (
-            <g aria-hidden="true">
-              <line
-                x1={padLeft}
-                y1={cyMl}
-                x2={cx}
-                y2={cyMl}
-                stroke="#FF6500"
-                strokeOpacity={0.45}
-                strokeDasharray="4 4"
-              />
-              <line
-                x1={cx}
-                y1={cyMl}
-                x2={cx}
-                y2={height - padBottom}
-                stroke="#FF6500"
-                strokeOpacity={0.35}
-                strokeDasharray="4 4"
-              />
-              <line
-                x1={padLeft}
-                y1={cyRr}
-                x2={cx}
-                y2={cyRr}
-                stroke="#FAFAFA"
-                strokeOpacity={0.35}
-                strokeDasharray="4 4"
-              />
-            </g>
-          );
-        })()}
+        {points.length === 1 &&
+          (() => {
+            const only = points[0];
+            const cx = xForOver(only.overs_completed);
+            const cyMl = yForScore(only.predicted_final_score);
+            const cyRr = yForScore(only.run_rate_projection);
+            return (
+              <g aria-hidden="true">
+                <line
+                  x1={padLeft}
+                  y1={cyMl}
+                  x2={cx}
+                  y2={cyMl}
+                  stroke="#FF6500"
+                  strokeOpacity={0.45}
+                  strokeDasharray="4 4"
+                />
+                <line
+                  x1={cx}
+                  y1={cyMl}
+                  x2={cx}
+                  y2={height - padBottom}
+                  stroke="#FF6500"
+                  strokeOpacity={0.35}
+                  strokeDasharray="4 4"
+                />
+                <line
+                  x1={padLeft}
+                  y1={cyRr}
+                  x2={cx}
+                  y2={cyRr}
+                  stroke="#303030"
+                  strokeOpacity={0.35}
+                  strokeDasharray="4 4"
+                />
+              </g>
+            );
+          })()}
 
-        {points.length > 1 && <path d={rrPath} className="line-rr" fill="none" />}
-        {points.length > 1 && <path d={mlPath} className="line-ml animated-curve-path" fill="none" />}
+        {points.length > 1 && (
+          <path
+            d={rrPath}
+            fill="none"
+            stroke="#303030"
+            strokeWidth={2}
+            strokeDasharray="6 5"
+          />
+        )}
+        {points.length > 1 && (
+          <path
+            d={mlPath}
+            fill="none"
+            stroke="#FF6500"
+            strokeWidth={2.8}
+            className="animated-curve-path"
+          />
+        )}
 
         {points.map((p) => {
           const cx = xForOver(p.overs_completed);
           const cyMl = yForScore(p.predicted_final_score);
           const cyRr = yForScore(p.run_rate_projection);
-          const isFocused = hoveredOver === p.overs_completed;
+          const focused = hoveredOver === p.overs_completed;
           return (
             <g
               key={p.overs_completed}
@@ -162,50 +182,53 @@ export function ProgressionChart({ points }: ProgressionChartProps) {
             >
               <polygon
                 points={`${cx},${cyRr - 5} ${cx + 5},${cyRr} ${cx},${cyRr + 5} ${cx - 5},${cyRr}`}
-                className="marker-rr"
+                fill="#303030"
               />
-              <circle cx={cx} cy={cyMl} r={isFocused ? 7 : 5} className="marker-ml" />
+              <circle
+                cx={cx}
+                cy={cyMl}
+                r={focused ? 7 : 5}
+                fill="#FF6500"
+                stroke="#FFFFFF"
+                strokeWidth={1.8}
+              />
               {points.length === 1 && (
                 <>
                   <text
                     x={cx + 10}
                     y={cyMl + 4}
-                    className="chart-axis-text"
-                    style={{ fill: "#FF6500", fontWeight: 700 }}
+                    className="chart-axis-light"
+                    style={{ fill: "#E85A00", fontWeight: 700 }}
                   >
                     CF {Math.round(p.predicted_final_score)}
                   </text>
                   <text
                     x={cx + 10}
                     y={cyRr + 4}
-                    className="chart-axis-text"
-                    style={{ fill: "#A3A3A3", fontWeight: 600 }}
+                    className="chart-axis-light"
+                    style={{ fill: "#303030", fontWeight: 600 }}
                   >
-                    CRR {Math.round(p.run_rate_projection)}
+                    RR {Math.round(p.run_rate_projection)}
                   </text>
                 </>
               )}
-              <title>{`Over ${p.overs_completed}: CricForecast ${Math.round(p.predicted_final_score)} vs CRR ${Math.round(p.run_rate_projection)}`}</title>
+              <title>{`Over ${p.overs_completed}: CricForecast ${Math.round(p.predicted_final_score)} vs Run-Rate ${Math.round(p.run_rate_projection)}`}</title>
             </g>
           );
         })}
       </svg>
 
       {activePoint && (
-        <div className="chart-hover-bar tabular-nums">
+        <div className="prog-tooltip-strip tabular-nums">
           <strong>
             Over {activePoint.overs_completed} ({activePoint.current_score}/{activePoint.wickets_lost})
           </strong>
           <span className="text-orange">
-            CF: {Math.round(activePoint.predicted_final_score)}
+            CricForecast: {Math.round(activePoint.predicted_final_score)}
           </span>
-          <span className="text-muted-val">
-            CRR: {Math.round(activePoint.run_rate_projection)}
-          </span>
+          <span>Run-rate: {Math.round(activePoint.run_rate_projection)}</span>
           {points.length === 1 && (
-            <span className="muted">
-              · Predict another over to draw the trajectory
-            </span>
+            <span className="text-muted-dark">· Log another over to connect the curve</span>
           )}
         </div>
       )}

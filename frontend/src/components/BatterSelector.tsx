@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import { UNKNOWN_BATTER_LABEL } from "../data/mockData";
-import { formatPlayerOptionLabel, getPlayerFullName, matchesPlayerQuery } from "../data/players";
+import { formatPlayerOptionLabel, matchesPlayerQuery } from "../data/players";
 
 interface BatterSelectorProps {
   id: string;
@@ -26,73 +26,58 @@ export function BatterSelector({
 
   const { filtered, matchCount } = useMemo(() => {
     const trimmed = query.trim();
-    const matched = trimmed
-      ? players.filter((p) => matchesPlayerQuery(p, trimmed))
-      : players;
+    const matched = trimmed ? players.filter((p) => matchesPlayerQuery(p, trimmed)) : players;
     const base = trimmed && matched.length === 0 ? players : matched;
     const ordered =
-      value && value !== UNKNOWN_BATTER_LABEL && !base.includes(value)
-        ? [value, ...base]
-        : base;
-
-    return {
-      filtered: ordered,
-      matchCount: matched.length,
-    };
+      value && value !== UNKNOWN_BATTER_LABEL && !base.includes(value) ? [value, ...base] : base;
+    return { filtered: ordered, matchCount: matched.length };
   }, [players, query, value]);
 
-  const selectedFullName =
-    value === UNKNOWN_BATTER_LABEL ? "Incoming / New Batter" : getPlayerFullName(value);
-
   return (
-    <div className="field batter-selector-field">
-      <div className="batter-label-row">
-        <label htmlFor={id}>{label}</label>
-        <span className="batter-resolved-name" title={selectedFullName}>
-          {selectedFullName}
-        </span>
+    <div className="batter-cell-control">
+      <div className="batter-search-light">
+        <Search size={12} className="search-ico-light" aria-hidden="true" />
+        <input
+          type="search"
+          aria-label={searchLabel}
+          placeholder="Search batter..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        {query && (
+          <button
+            type="button"
+            className="search-clr-light"
+            aria-label={`Clear ${label} search`}
+            onClick={() => setQuery("")}
+          >
+            <X size={12} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      <div className="batter-combo">
-        <div className="batter-mini-search">
-          <Search size={13} className="search-bar-icon" aria-hidden="true" />
-          <input
-            type="search"
-            aria-label={searchLabel}
-            placeholder="Search name or initials (e.g. Kohli, V Kohli)..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query && (
-            <button
-              type="button"
-              className="search-clear-btn"
-              aria-label={`Clear ${label} search`}
-              onClick={() => setQuery("")}
-            >
-              <X size={13} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-          <option value={UNKNOWN_BATTER_LABEL}>Unknown (Incoming / New Batter)</option>
-          {filtered.map((p) => (
-            <option key={p} value={p}>
-              {formatPlayerOptionLabel(p)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <select
+        id={id}
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        <option value={UNKNOWN_BATTER_LABEL}>Unknown (Incoming / New Batter)</option>
+        {filtered.map((p) => (
+          <option key={p} value={p}>
+            {formatPlayerOptionLabel(p)}
+          </option>
+        ))}
+      </select>
 
       {query.trim() && (
-        <span className="filter-status-note">
+        <span className="batter-match-hint">
           {matchCount > 0
             ? `${matchCount} matching player${matchCount === 1 ? "" : "s"}`
-            : `No match for "${query.trim()}" — showing all players`}
+            : `No match — showing all`}
         </span>
       )}
-      {error && <span className="field-error">{error}</span>}
+      {error && <span className="field-error-light">{error}</span>}
     </div>
   );
 }

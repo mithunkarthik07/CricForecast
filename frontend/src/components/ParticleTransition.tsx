@@ -16,21 +16,21 @@ interface ParticleItem {
 const STAGES = [
   {
     id: 0,
-    tag: "01",
-    title: "Enter the match situation",
-    desc: "Set the overs completed, current score, wickets lost, venue, and the two batters at the crease.",
+    num: "01",
+    title: "Enter the match situation.",
+    desc: "Set teams, venue, overs completed, score, wickets lost, and the two batters at the crease.",
   },
   {
     id: 1,
-    tag: "02",
-    title: "Analyse historical performance",
-    desc: "Past IPL innings weigh venue par scoring, wicket depth, and how batters accelerate from comparable stages.",
+    num: "02",
+    title: "Analyse historical patterns.",
+    desc: "Past IPL innings weigh how venues play, how wickets alter acceleration, and how batters score.",
   },
   {
     id: 2,
-    tag: "03",
-    title: "Forecast the final score",
-    desc: "The model projects expected remaining runs and compares the adjusted total against traditional run rate.",
+    num: "03",
+    title: "Forecast the final score.",
+    desc: "Expected remaining runs combine with the current score to project a realistic first-innings total.",
   },
 ];
 
@@ -84,7 +84,7 @@ export default function ParticleTransition() {
             trigger: sectionRef.current,
             start: "top 75%",
             end: "bottom 35%",
-            scrub: 0.65,
+            scrub: 0.6,
             onUpdate: (self) => {
               progressRef.current = self.progress;
               const stage = self.progress < 0.34 ? 0 : self.progress < 0.68 ? 1 : 2;
@@ -111,13 +111,14 @@ export default function ParticleTransition() {
     const isJsdom =
       typeof navigator !== "undefined" && navigator.userAgent.toLowerCase().includes("jsdom");
     if (isJsdom) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const mobile = typeof window !== "undefined" && window.innerWidth < 768;
-    const count = mobile ? 140 : 280;
+    const count = mobile ? 130 : 240;
     const replay = VERIFIED_MATCH_REPLAY_1527691.points;
 
     let seed = 919;
@@ -141,19 +142,19 @@ export default function ParticleTransition() {
       const isBaseline = i % 3 === 0;
       const val = isBaseline ? lerp(p0.baseline, p1.baseline, frac) : lerp(p0.ml, p1.ml, frac);
 
-      const tx = -0.58 + (i / count) * 1.16;
-      const ty = 0.28 - ((val - 165) / 65) * 0.55 + (rand() - 0.5) * 0.035;
+      const tx = -0.56 + (i / count) * 1.12;
+      const ty = 0.28 - ((val - 165) / 65) * 0.55 + (rand() - 0.5) * 0.03;
 
       particles.push({
         bx: sx * 0.34,
         by: sy * 0.34,
         isSeam,
-        sx: (rand() - 0.5) * 1.25,
-        sy: (rand() - 0.5) * 0.78,
+        sx: (rand() - 0.5) * 1.15,
+        sy: (rand() - 0.5) * 0.74,
         tx,
         ty,
         isBaseline,
-        radius: isSeam ? 2.2 : 1.4 + rand() * 1.3,
+        radius: isSeam ? 2.1 : 1.4 + rand() * 1.2,
       });
     }
 
@@ -175,8 +176,8 @@ export default function ParticleTransition() {
       if (!visible) return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.clientWidth || 560;
-      const h = canvas.clientHeight || 360;
+      const w = canvas.clientWidth || 540;
+      const h = canvas.clientHeight || 320;
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -191,63 +192,46 @@ export default function ParticleTransition() {
       const scaleX = w * 0.68;
       const scaleY = h * 0.72;
 
-      if (p > 0.25) {
-        const phaseLabelAlpha = clamp01(1 - Math.abs(p - 0.5) * 2.5) * 0.55;
-        if (phaseLabelAlpha > 0.04) {
-          ctx.fillStyle = `rgba(163, 163, 163, ${phaseLabelAlpha})`;
-          ctx.font = "600 11px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("MATCH STATE  ->  HISTORICAL CONTEXT  ->  FINAL FORECAST", cx, h - 18);
-        }
-      }
-
       if (p > 0.55) {
-        const gridAlpha = clamp01((p - 0.55) / 0.35) * 0.55;
-        ctx.strokeStyle = `rgba(40, 40, 40, ${gridAlpha})`;
+        const gridAlpha = clamp01((p - 0.55) / 0.35) * 0.65;
+        ctx.strokeStyle = `rgba(48, 48, 48, ${gridAlpha})`;
         ctx.lineWidth = 1;
-        ctx.fillStyle = `rgba(163, 163, 163, ${gridAlpha * 1.4})`;
+        ctx.fillStyle = `rgba(160, 160, 160, ${gridAlpha * 1.15})`;
         ctx.font = "500 11px Inter, sans-serif";
         ctx.textAlign = "right";
-        const yTicks = [230, 210, 190, 170];
-        for (let row = 0; row < yTicks.length; row++) {
-          const gy = cy + (0.28 - ((yTicks[row] - 165) / 65) * 0.55) * scaleY;
+        for (const tick of [230, 210, 190, 170]) {
+          const gy = cy + (0.28 - ((tick - 165) / 65) * 0.55) * scaleY;
           ctx.beginPath();
           ctx.moveTo(w * 0.12, gy);
           ctx.lineTo(w * 0.92, gy);
           ctx.stroke();
-          ctx.fillText(String(yTicks[row]), w * 0.1, gy + 4);
+          ctx.fillText(String(tick), w * 0.095, gy + 4);
         }
 
         if (p > 0.7) {
-          const lineAlpha = clamp01((p - 0.7) / 0.25) * 0.9;
-          const mapReplayX = (idx: number) =>
-            cx + (-0.58 + (idx / Math.max(1, replay.length - 1)) * 1.16) * scaleX;
-          const mapReplayY = (val: number) =>
+          const lineAlpha = clamp01((p - 0.7) / 0.25) * 0.92;
+          const mapX = (idx: number) =>
+            cx + (-0.56 + (idx / Math.max(1, replay.length - 1)) * 1.12) * scaleX;
+          const mapY = (val: number) =>
             cy + (0.28 - ((val - 165) / 65) * 0.55) * scaleY;
 
-          // Muted white dashed Run-Rate baseline
-          ctx.strokeStyle = `rgba(250, 250, 250, ${lineAlpha * 0.55})`;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${lineAlpha * 0.5})`;
           ctx.lineWidth = 2;
           ctx.setLineDash([5, 4]);
           ctx.beginPath();
           replay.forEach((pt, idx) => {
-            const x = mapReplayX(idx);
-            const y = mapReplayY(pt.baseline);
-            if (idx === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+            if (idx === 0) ctx.moveTo(mapX(idx), mapY(pt.baseline));
+            else ctx.lineTo(mapX(idx), mapY(pt.baseline));
           });
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Solid Orange ML curve
           ctx.strokeStyle = `rgba(255, 101, 0, ${lineAlpha})`;
-          ctx.lineWidth = 2.8;
+          ctx.lineWidth = 2.6;
           ctx.beginPath();
           replay.forEach((pt, idx) => {
-            const x = mapReplayX(idx);
-            const y = mapReplayY(pt.ml);
-            if (idx === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
+            if (idx === 0) ctx.moveTo(mapX(idx), mapY(pt.ml));
+            else ctx.lineTo(mapX(idx), mapY(pt.ml));
           });
           ctx.stroke();
         }
@@ -274,11 +258,11 @@ export default function ParticleTransition() {
         const y = cy + ny * scaleY;
 
         if (p < 0.35) {
-          ctx.fillStyle = pt.isSeam ? "rgba(255, 101, 0, 0.95)" : "rgba(250, 250, 250, 0.88)";
+          ctx.fillStyle = pt.isSeam ? "rgba(255, 101, 0, 0.95)" : "rgba(255, 255, 255, 0.88)";
         } else if (p < 0.65) {
-          ctx.fillStyle = pt.isBaseline ? "rgba(163, 163, 163, 0.72)" : "rgba(255, 101, 0, 0.85)";
+          ctx.fillStyle = pt.isBaseline ? "rgba(155, 155, 155, 0.72)" : "rgba(255, 101, 0, 0.85)";
         } else {
-          ctx.fillStyle = pt.isBaseline ? "rgba(250, 250, 250, 0.72)" : "rgba(255, 101, 0, 0.96)";
+          ctx.fillStyle = pt.isBaseline ? "rgba(235, 235, 235, 0.72)" : "rgba(255, 101, 0, 0.96)";
         }
 
         ctx.beginPath();
@@ -294,7 +278,7 @@ export default function ParticleTransition() {
     };
   }, [reducedMotion]);
 
-  const selectManualStage = (idx: number) => {
+  const selectStage = (idx: number) => {
     setActiveStage(idx);
     progressRef.current = idx === 0 ? 0.05 : idx === 1 ? 0.5 : 0.98;
   };
@@ -303,50 +287,52 @@ export default function ParticleTransition() {
     <section
       id="how-it-works"
       ref={sectionRef}
-      className="home-section particle-section"
-      aria-labelledby="particle-story-heading"
+      className="home-band band-white particle-band"
+      aria-labelledby="how-heading"
     >
       <div className="container">
-        <div className="section-intro">
-          <span className="editorial-kicker">How it works</span>
-          <h2 id="particle-story-heading">Three steps from crease state to final score</h2>
-          <p className="muted">
-            Scroll through how live match state, historical scoring context, and over-by-over curves
-            come together.
+        <div className="section-head-editorial">
+          <span className="kicker-orange">How it works</span>
+          <h2 id="how-heading">From match situation to forecast curve</h2>
+          <p className="text-muted-dark">
+            Scroll or select any step to see the cricket ball turn into data points and converge on
+            a first-innings projection.
           </p>
         </div>
 
-        <div className="particle-stage-layout">
-          <div className="particle-canvas-frame">
+        <div className="how-layout">
+          <div className="how-canvas-box">
             <canvas
               ref={canvasRef}
-              className="particle-canvas"
+              className="how-canvas"
               role="img"
-              aria-label="Interactive visualization transitioning a cricket ball into a score forecast curve"
+              aria-label="Animation transforming a cricket ball into a score forecast trajectory"
             />
-            <div className="particle-legend">
-              <span className="legend-chip">
-                <span className="dot-orange" /> CricForecast ML
+            <div className="how-canvas-legend">
+              <span>
+                <i className="dot-solid-orange" /> CricForecast ML
               </span>
-              <span className="legend-chip">
-                <span className="dot-muted" /> Run-Rate Projection
+              <span>
+                <i className="dot-solid-grey" /> Run-rate projection
               </span>
             </div>
           </div>
 
-          <div className="particle-steps-col">
+          <div className="how-steps">
             {STAGES.map((stage) => {
-              const isCurrent = activeStage === stage.id;
+              const active = activeStage === stage.id;
               return (
                 <button
                   key={stage.id}
                   type="button"
-                  onClick={() => selectManualStage(stage.id)}
-                  className={`particle-step-row ${isCurrent ? "is-active" : ""}`}
+                  onClick={() => selectStage(stage.id)}
+                  className={`how-step-item ${active ? "is-active" : ""}`}
                 >
-                  <span className="particle-step-num tabular-nums">{stage.tag}.</span>
-                  <h3>{stage.title}</h3>
-                  <p>{stage.desc}</p>
+                  <span className="how-step-num tabular-nums">{stage.num}.</span>
+                  <div>
+                    <h3>{stage.title}</h3>
+                    <p>{stage.desc}</p>
+                  </div>
                 </button>
               );
             })}

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpDown, Filter, RotateCcw, Search } from "lucide-react";
+import { ArrowRight, ArrowUpDown, RotateCcw, Search } from "lucide-react";
 import { AnalyticsApiResponse, fetchAnalytics } from "../api/client";
+import { AnalyticsTabId } from "../App";
 import { AnimatedCounter } from "../components/AnimatedCounter";
-import { SeamDivider } from "../components/CricketMotifs";
+import { TeamBadge } from "../components/TeamBadge";
 import {
   HELD_OUT_2026_RESULTS,
   PHASE_RUN_RATES,
@@ -14,38 +15,56 @@ import {
 } from "../data/mockData";
 import { matchesPlayerQuery } from "../data/players";
 import { formatShortVenue, getTeamIdentity } from "../data/teams";
+import { PredictorTransferState } from "./PredictorPage";
 
 type ViewMode = "chart" | "table";
 type SortDir = "asc" | "desc";
 
-export function AnalyticsPage() {
+const TABS: { id: AnalyticsTabId; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "teams", label: "Teams" },
+  { id: "venues", label: "Venues" },
+  { id: "batters", label: "Batters" },
+  { id: "bowling", label: "Bowling" },
+  { id: "situations", label: "Match Situations" },
+];
+
+interface AnalyticsPageProps {
+  initialTab?: AnalyticsTabId;
+  onTryInPredictor?: (preset: PredictorTransferState) => void;
+}
+
+export function AnalyticsPage({ initialTab = "overview", onTryInPredictor }: AnalyticsPageProps) {
+  const [activeTab, setActiveTab] = useState<AnalyticsTabId>(initialTab);
   const [teamFilter, setTeamFilter] = useState("ALL");
   const [venueFilter, setVenueFilter] = useState("ALL");
   const [playerQuery, setPlayerQuery] = useState("");
   const [teamView, setTeamView] = useState<ViewMode>("chart");
   const [venueView, setVenueView] = useState<ViewMode>("chart");
-  const [teamSort, setTeamSort] = useState<{ key: "team" | "matches" | "avgFirstInnings" | "avgDeathRuns"; dir: SortDir }>({
-    key: "avgFirstInnings",
-    dir: "desc",
-  });
-  const [venueSort, setVenueSort] = useState<{ key: "venue" | "matches" | "avgFirstInnings" | "highScore"; dir: SortDir }>({
-    key: "avgFirstInnings",
-    dir: "desc",
-  });
-  const [playerSort, setPlayerSort] = useState<{ key: "player" | "innings" | "avgStrikeRate"; dir: SortDir }>({
-    key: "avgStrikeRate",
-    dir: "desc",
-  });
+  const [selectedWicket, setSelectedWicket] = useState<number>(3);
   const [apiAnalytics, setApiAnalytics] = useState<AnalyticsApiResponse | null>(null);
-  const [hoveredWicket, setHoveredWicket] = useState<number | null>(null);
-  const [hoveredTeam, setHoveredTeam] = useState<string | null>(null);
+
+  const [teamSort, setTeamSort] = useState<{
+    key: "team" | "matches" | "avgFirstInnings" | "avgDeathRuns";
+    dir: SortDir;
+  }>({ key: "avgFirstInnings", dir: "desc" });
+  const [venueSort, setVenueSort] = useState<{
+    key: "venue" | "matches" | "avgFirstInnings" | "highScore";
+    dir: SortDir;
+  }>({ key: "avgFirstInnings", dir: "desc" });
+  const [playerSort, setPlayerSort] = useState<{
+    key: "player" | "innings" | "avgStrikeRate";
+    dir: SortDir;
+  }>({ key: "avgStrikeRate", dir: "desc" });
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   useEffect(() => {
     let active = true;
     fetchAnalytics(teamFilter, venueFilter).then((data) => {
-      if (active && data) {
-        setApiAnalytics(data);
-      }
+      if (active && data) setApiAnalytics(data);
     });
     return () => {
       active = false;
@@ -54,13 +73,12 @@ export function AnalyticsPage() {
 
   const filteredTeams = useMemo(() => {
     const base =
-      teamFilter === "ALL"
-        ? TEAM_ANALYTICS
-        : TEAM_ANALYTICS.filter((t) => t.team === teamFilter);
+      teamFilter === "ALL" ? TEAM_ANALYTICS : TEAM_ANALYTICS.filter((t) => t.team === teamFilter);
     return [...base].sort((a, b) => {
       const mul = teamSort.dir === "asc" ? 1 : -1;
-      if (teamSort.key === "team") return a.team.localeCompare(b.team) * mul;
-      return (a[teamSort.key] - b[teamSort.key]) * mul;
+      return teamSort.key === "team"
+        ? a.team.localeCompare(b.team) * mul
+        : (a[teamSort.key] - b[teamSort.key]) * mul;
     });
   }, [teamFilter, teamSort]);
 
@@ -71,8 +89,9 @@ export function AnalyticsPage() {
         : VENUE_ANALYTICS.filter((v) => v.venue === venueFilter);
     return [...base].sort((a, b) => {
       const mul = venueSort.dir === "asc" ? 1 : -1;
-      if (venueSort.key === "venue") return a.venue.localeCompare(b.venue) * mul;
-      return (a[venueSort.key] - b[venueSort.key]) * mul;
+      return venueSort.key === "venue"
+        ? a.venue.localeCompare(b.venue) * mul
+        : (a[venueSort.key] - b[venueSort.key]) * mul;
     });
   }, [venueFilter, venueSort]);
 
@@ -83,32 +102,21 @@ export function AnalyticsPage() {
       : PLAYER_ANALYTICS;
     return [...base].sort((a, b) => {
       const mul = playerSort.dir === "asc" ? 1 : -1;
-      if (playerSort.key === "player") return a.player.localeCompare(b.player) * mul;
-      return (a[playerSort.key] - b[playerSort.key]) * mul;
+      return playerSort.key === "player"
+        ? a.player.localeCompare(b.player) * mul
+        : (a[playerSort.key] - b[playerSort.key]) * mul;
     });
   }, [playerQuery, playerSort]);
-
-  const hasActiveFilters =
-    teamFilter !== "ALL" || venueFilter !== "ALL" || playerQuery.trim() !== "";
-
-  const resetAllFilters = () => {
-    setTeamFilter("ALL");
-    setVenueFilter("ALL");
-    setPlayerQuery("");
-  };
 
   const toggleSort = <T extends string>(
     current: { key: T; dir: SortDir },
     key: T,
     setter: (next: { key: T; dir: SortDir }) => void
   ) => {
-    if (current.key === key) {
-      setter({ key, dir: current.dir === "desc" ? "asc" : "desc" });
-    } else {
-      setter({ key, dir: "desc" });
-    }
+    setter(current.key === key ? { key, dir: current.dir === "desc" ? "asc" : "desc" } : { key, dir: "desc" });
   };
 
+  const hasFilters = teamFilter !== "ALL" || venueFilter !== "ALL" || playerQuery.trim() !== "";
   const matchCount = apiAnalytics?.match_count || HELD_OUT_2026_RESULTS.devMatches;
   const rowCount = apiAnalytics?.row_count || HELD_OUT_2026_RESULTS.devRows;
   const meanCrr = apiAnalytics?.distributions?.current_run_rate?.mean ?? 8.78;
@@ -117,69 +125,92 @@ export function AnalyticsPage() {
   const maxTeamAvg = Math.max(...TEAM_ANALYTICS.map((t) => t.avgFirstInnings));
   const maxVenueAvg = Math.max(...VENUE_ANALYTICS.map((v) => v.avgFirstInnings));
   const maxWicketRem = Math.max(...WICKET_REMAINING_OVER15.map((w) => w.meanRemainingRunsAfter15));
+  const selectedWicketRow =
+    WICKET_REMAINING_OVER15.find((w) => w.wicketsLost === selectedWicket) ??
+    WICKET_REMAINING_OVER15[2];
+
+  const showSeasonAndPhases = activeTab === "overview" || activeTab === "bowling";
+  const showSituations = activeTab === "overview" || activeTab === "situations" || activeTab === "bowling";
+  const showTeams = activeTab === "overview" || activeTab === "teams";
+  const showVenues = activeTab === "overview" || activeTab === "venues";
+  const showBatters = activeTab === "overview" || activeTab === "batters";
 
   return (
-    <section className="page-section" aria-labelledby="analytics-heading">
-      <div className="section-header">
-        <div>
-          <span className="editorial-kicker">Development archive · IPL 2023–2025</span>
-          <h1 id="analytics-heading">IPL Analytics Explorer</h1>
-          <p className="muted">
-            Inspect historical first-innings scoring across teams, venues, wickets lost, and batters
-            from the 2023–2025 development dataset.
-          </p>
-        </div>
-      </div>
-
-      {/* Single Statistics Strip */}
-      <div className="ledger-strip-4 tabular-nums">
-        <div className="ledger-cell">
-          <span className="stat-label">Development matches</span>
-          <strong className="ledger-number text-orange">
-            <AnimatedCounter value={matchCount} />
-          </strong>
-          <span className="stat-note">Regulation first innings (2023–2025)</span>
-        </div>
-        <div className="ledger-cell">
-          <span className="stat-label">Over-end snapshots</span>
-          <strong className="ledger-number">
-            <AnimatedCounter value={rowCount} />
-          </strong>
-          <span className="stat-note">Completed overs 1–19</span>
-        </div>
-        <div className="ledger-cell">
-          <span className="stat-label">Mean scoring rate</span>
-          <strong className="ledger-number">
-            <AnimatedCounter value={meanCrr} decimals={2} suffix=" RPO" />
-          </strong>
-          <span className="stat-note">Across all over snapshots</span>
-        </div>
-        <div className="ledger-cell">
-          <span className="stat-label">Mean remaining runs</span>
-          <strong className="ledger-number">
-            <AnimatedCounter value={meanRem} decimals={1} />
-          </strong>
-          <span className="stat-note">Average runs added after snapshot</span>
-        </div>
-      </div>
-
-      {/* Compact Horizontal Filter Bar */}
-      <div className="filter-strip" role="region" aria-label="Analytics filters">
-        <div className="filter-top-row">
-          <div className="filter-heading">
-            <Filter size={15} aria-hidden="true" />
-            <span>Filter statistics</span>
+    <section className="editorial-page" aria-labelledby="analytics-heading">
+      <div className="container">
+        <header className="editorial-page-head">
+          <div>
+            <span className="kicker-orange">Development dataset · IPL 2023–2025</span>
+            <h1 id="analytics-heading">IPL Analytics Explorer</h1>
+            <p className="text-muted-dark">
+              Historical first-innings patterns across seasons, franchises, grounds, wickets lost,
+              and verified high-volume batters.
+            </p>
           </div>
-          {hasActiveFilters && (
-            <button type="button" className="btn-inline-reset" onClick={resetAllFilters}>
-              <RotateCcw size={13} aria-hidden="true" />
-              <span>Reset filters</span>
+          {onTryInPredictor && (
+            <button
+              type="button"
+              className="btn-dark-inline"
+              onClick={() =>
+                onTryInPredictor({
+                  ...(teamFilter !== "ALL" ? { batting_team: teamFilter } : {}),
+                  ...(venueFilter !== "ALL" ? { venue: venueFilter } : {}),
+                })
+              }
+            >
+              <span>Try in Predictor</span>
+              <ArrowRight size={14} aria-hidden="true" />
             </button>
           )}
+        </header>
+
+        {/* Horizontal Analytics Navigation Tabs */}
+        <div className="analytics-tabs" role="tablist" aria-label="Analytics sections">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === t.id}
+              className={`analytics-tab-btn ${activeTab === t.id ? "is-active" : ""}`}
+              onClick={() => setActiveTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
-        <div className="filter-controls">
-          <div className="field">
+        {/* KPI Summary Strip */}
+        <div className="light-kpi-strip tabular-nums">
+          <div>
+            <span>Development matches</span>
+            <strong className="text-orange">
+              <AnimatedCounter value={matchCount} />
+            </strong>
+          </div>
+          <div>
+            <span>Over-end snapshots</span>
+            <strong>
+              <AnimatedCounter value={rowCount} />
+            </strong>
+          </div>
+          <div>
+            <span>Mean run rate</span>
+            <strong>
+              <AnimatedCounter value={meanCrr} decimals={2} suffix=" RPO" />
+            </strong>
+          </div>
+          <div>
+            <span>Mean remaining runs</span>
+            <strong>
+              <AnimatedCounter value={meanRem} decimals={1} />
+            </strong>
+          </div>
+        </div>
+
+        {/* Compact Horizontal Filter Toolbar */}
+        <div className="light-filter-bar" role="region" aria-label="Analytics filters">
+          <div className="field-light">
             <label htmlFor="filter-team">Filter Team</label>
             <select
               id="filter-team"
@@ -195,7 +226,7 @@ export function AnalyticsPage() {
             </select>
           </div>
 
-          <div className="field">
+          <div className="field-light">
             <label htmlFor="filter-venue">Filter Venue</label>
             <select
               id="filter-venue"
@@ -211,469 +242,423 @@ export function AnalyticsPage() {
             </select>
           </div>
 
-          <div className="field">
+          <div className="field-light">
             <label htmlFor="filter-player">Search Player</label>
-            <div className="input-with-icon">
+            <div className="search-input-light">
               <Search size={14} aria-hidden="true" />
               <input
                 id="filter-player"
                 type="search"
-                placeholder="e.g. Virat Kohli, V Kohli, Kohli"
+                placeholder="Virat Kohli, V Kohli, Kohli..."
                 value={playerQuery}
                 onChange={(e) => setPlayerQuery(e.target.value)}
               />
             </div>
           </div>
-        </div>
-      </div>
 
-      {apiAnalytics?.filtered_summary && (teamFilter !== "ALL" || venueFilter !== "ALL") && (
-        <div className="filtered-callout-line tabular-nums" role="status">
-          <strong>Active slice ({apiAnalytics.filtered_summary.matches} matches):</strong>
-          <span>
-            {apiAnalytics.filtered_summary.snapshots} snapshots · Mean 1st-innings total:{" "}
+          {hasFilters && (
+            <button
+              type="button"
+              className="btn-reset-light align-end"
+              onClick={() => {
+                setTeamFilter("ALL");
+                setVenueFilter("ALL");
+                setPlayerQuery("");
+              }}
+            >
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
+
+        {apiAnalytics?.filtered_summary && (teamFilter !== "ALL" || venueFilter !== "ALL") && (
+          <div className="charcoal-insight-strip tabular-nums" role="status">
+            <strong>Active slice ({apiAnalytics.filtered_summary.matches} matches):</strong>{" "}
+            {apiAnalytics.filtered_summary.snapshots} snapshots · Mean first-innings total{" "}
             <strong className="text-orange">
               {apiAnalytics.filtered_summary.avg_first_innings_score !== null
                 ? `${apiAnalytics.filtered_summary.avg_first_innings_score.toFixed(1)} runs`
                 : "N/A"}
             </strong>
-          </span>
-        </div>
-      )}
-
-      {/* Row 1: Season Trends + Wicket-Dependent Scoring */}
-      <div className="editorial-split-2">
-        <article className="editorial-block">
-          <div className="section-subhead">
-            <div>
-              <h2>Season scoring trends</h2>
-              <p className="muted">Average first-innings scores (2023–2025) &amp; phase scoring rates</p>
-            </div>
           </div>
+        )}
 
-          <div className="season-bars tabular-nums">
-            {SEASON_SCORING_TRENDS.map((s) => (
-              <div
-                key={s.season}
-                className="season-row"
-                title={`IPL ${s.season}: Mean ${s.meanFinalScore.toFixed(1)}, High ${s.maxFinalScore} (${s.matches} matches)`}
-              >
-                <div className="season-meta">
-                  <strong>IPL {s.season}</strong>
-                  <span className="muted">
-                    {s.matches} matches · High {s.maxFinalScore}
-                  </span>
-                </div>
-                <div className="horiz-bar-track">
-                  <div
-                    className="horiz-bar-fill"
-                    style={{
-                      width: `${(s.meanFinalScore / 210) * 100}%`,
-                      background: s.season === "2025" ? "#FF6500" : "#525252",
-                    }}
-                  />
-                </div>
-                <strong className="season-avg">{s.meanFinalScore.toFixed(1)}</strong>
+        {/* Match Situations: "What happens after over 15?" */}
+        {showSituations && (
+          <section className="analytics-section-block" aria-labelledby="over15-heading">
+            <div className="analytics-sec-head">
+              <div>
+                <h2 id="over15-heading">What happens after over 15?</h2>
+                <p className="text-muted-dark">
+                  Click or focus any bar to inspect average remaining runs in overs 16–20 by wickets
+                  lost at over 15.
+                </p>
               </div>
-            ))}
-          </div>
-
-          <h3 className="subchart-heading">Scoring rate by innings phase</h3>
-          <div className="phase-ledger-row tabular-nums">
-            {PHASE_RUN_RATES.map((ph) => (
-              <div key={ph.phase} className="phase-ledger-cell">
-                <span className="phase-pill-title">{ph.phase}</span>
-                <strong className="phase-pill-val text-orange">{ph.runRate.toFixed(2)} RPO</strong>
-                <span className="phase-pill-note">{ph.shareNote}</span>
-              </div>
-            ))}
-          </div>
-        </article>
-
-        <article className="editorial-block">
-          <div className="section-subhead">
-            <div>
-              <h2>Remaining runs after Over 15</h2>
-              <p className="muted">Average runs added in overs 16–20 grouped by wickets lost</p>
             </div>
-          </div>
 
-          <div className="vertical-bars-chart tabular-nums" role="region" aria-label="Remaining runs by wickets lost">
-            {WICKET_REMAINING_OVER15.map((w) => {
-              const pct = Math.max(8, (w.meanRemainingRunsAfter15 / maxWicketRem) * 100);
-              const active = hoveredWicket === w.wicketsLost;
-              return (
-                <button
-                  key={w.wicketsLost}
-                  type="button"
-                  className={`vbar-col ${active ? "is-active" : ""}`}
-                  onMouseEnter={() => setHoveredWicket(w.wicketsLost)}
-                  onMouseLeave={() => setHoveredWicket(null)}
-                  onFocus={() => setHoveredWicket(w.wicketsLost)}
-                  onBlur={() => setHoveredWicket(null)}
-                >
-                  <span className="vbar-top-val">{w.meanRemainingRunsAfter15.toFixed(0)}</span>
-                  <div className="vbar-track">
-                    <div
-                      className="vbar-fill"
-                      style={{
-                        height: `${pct}%`,
-                        background:
-                          w.wicketsLost <= 3
-                            ? "#FF6500"
-                            : w.wicketsLost <= 5
-                            ? "#A3A3A3"
-                            : "#525252",
-                      }}
-                    />
+            <div className="over15-bars tabular-nums" role="region" aria-label="Remaining runs by wickets lost">
+              {WICKET_REMAINING_OVER15.map((w) => {
+                const pct = Math.max(10, (w.meanRemainingRunsAfter15 / maxWicketRem) * 100);
+                const selected = selectedWicket === w.wicketsLost;
+                return (
+                  <button
+                    key={w.wicketsLost}
+                    type="button"
+                    className={`over15-bar-col ${selected ? "is-selected" : ""}`}
+                    onClick={() => setSelectedWicket(w.wicketsLost)}
+                    onMouseEnter={() => setSelectedWicket(w.wicketsLost)}
+                    onFocus={() => setSelectedWicket(w.wicketsLost)}
+                  >
+                    <span className="over15-val">{w.meanRemainingRunsAfter15.toFixed(0)}</span>
+                    <div className="over15-track">
+                      <div className="over15-fill" style={{ height: `${pct}%` }} />
+                    </div>
+                    <span className="over15-lbl">{w.wicketsLost}w</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="charcoal-insight-strip tabular-nums" role="status">
+              <strong className="text-orange">
+                {selectedWicketRow.wicketsLost} wicket
+                {selectedWicketRow.wicketsLost === 1 ? "" : "s"} lost at over 15:
+              </strong>{" "}
+              Teams add an average of{" "}
+              <strong>{selectedWicketRow.meanRemainingRunsAfter15.toFixed(1)} runs</strong> across
+              overs 16–20 ({selectedWicketRow.matches} historical innings in 2023–2025).
+            </div>
+          </section>
+        )}
+
+        {/* Season Scoring & Phase Rates (Bowling Containment Note) */}
+        {showSeasonAndPhases && (
+          <section className="analytics-section-block" aria-labelledby="season-heading">
+            <div className="analytics-sec-head">
+              <div>
+                <h2 id="season-heading">Season &amp; phase scoring trends</h2>
+                <p className="text-muted-dark">
+                  {activeTab === "bowling"
+                    ? "Individual bowler tables are not exported by the current API; phase run rates show aggregate bowling containment across 2023–2025."
+                    : "Average first-innings totals across 2023–2025 and cumulative scoring pace by innings phase."}
+                </p>
+              </div>
+            </div>
+
+            <div className="light-split-2">
+              <div className="light-bar-list tabular-nums">
+                {SEASON_SCORING_TRENDS.map((s) => (
+                  <div key={s.season} className="light-bar-row">
+                    <div>
+                      <strong>IPL {s.season}</strong>
+                      <small>
+                        {s.matches} matches · High {s.maxFinalScore}
+                      </small>
+                    </div>
+                    <div className="light-track">
+                      <div
+                        className="light-fill"
+                        style={{
+                          width: `${(s.meanFinalScore / 210) * 100}%`,
+                          backgroundColor: s.season === "2025" ? "#FF6500" : "#191919",
+                        }}
+                      />
+                    </div>
+                    <strong>{s.meanFinalScore.toFixed(1)}</strong>
                   </div>
-                  <span className="vbar-axis">{w.wicketsLost}w</span>
+                ))}
+              </div>
+
+              <div className="phase-rate-grid tabular-nums">
+                {PHASE_RUN_RATES.map((ph) => (
+                  <div key={ph.phase} className="phase-rate-item">
+                    <span>{ph.phase}</span>
+                    <strong className="text-orange">{ph.runRate.toFixed(2)} RPO</strong>
+                    <small>{ph.shareNote}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Teams Section */}
+        {showTeams && (
+          <section className="analytics-section-block" aria-labelledby="teams-heading">
+            <div className="analytics-sec-head">
+              <div>
+                <h2 id="teams-heading">Team first-innings averages</h2>
+                <p className="text-muted-dark">{filteredTeams.length} franchises shown</p>
+              </div>
+              <div className="light-toggle" role="group" aria-label="Team view mode">
+                <button
+                  type="button"
+                  className={teamView === "chart" ? "is-active" : ""}
+                  onClick={() => setTeamView("chart")}
+                >
+                  Chart
                 </button>
-              );
-            })}
-          </div>
-          {hoveredWicket !== null && (
-            <div className="chart-hover-bar tabular-nums" role="status">
-              {(() => {
-                const pt = WICKET_REMAINING_OVER15.find((x) => x.wicketsLost === hoveredWicket);
-                return pt ? (
-                  <span>
-                    <strong>{pt.wicketsLost} wickets lost at Over 15:</strong>{" "}
-                    {pt.meanRemainingRunsAfter15.toFixed(1)} avg remaining runs ({pt.matches} innings)
-                  </span>
-                ) : null;
-              })()}
+                <button
+                  type="button"
+                  className={teamView === "table" ? "is-active" : ""}
+                  onClick={() => setTeamView("table")}
+                >
+                  Table
+                </button>
+              </div>
             </div>
-          )}
-        </article>
-      </div>
 
-      <SeamDivider />
-
-      {/* Row 2: Team & Venue Profiles with Chart / Table Switch & Sortable Tables */}
-      <div className="editorial-split-2">
-        <article className="editorial-block">
-          <div className="section-subhead">
-            <div>
-              <h2>Team first-innings averages</h2>
-              <p className="muted">{filteredTeams.length} franchises · hover a bar for sample counts</p>
-            </div>
-            <div className="segmented-toggle" role="group" aria-label="Team view mode">
-              <button
-                type="button"
-                className={`seg-btn ${teamView === "chart" ? "is-active" : ""}`}
-                onClick={() => setTeamView("chart")}
-              >
-                Chart
-              </button>
-              <button
-                type="button"
-                className={`seg-btn ${teamView === "table" ? "is-active" : ""}`}
-                onClick={() => setTeamView("table")}
-              >
-                Table
-              </button>
-            </div>
-          </div>
-
-          {teamView === "chart" ? (
-            <>
-              <div className="horiz-chart explorer-bars tabular-nums">
+            {teamView === "chart" ? (
+              <div className="light-bar-list tabular-nums">
                 {filteredTeams.map((t) => {
                   const id = getTeamIdentity(t.team);
                   return (
                     <div
                       key={t.team}
-                      className="horiz-bar-row wide-label"
-                      onMouseEnter={() => setHoveredTeam(t.team)}
-                      onMouseLeave={() => setHoveredTeam(null)}
+                      className="light-bar-row-wide"
+                      title={`${t.matches} matches · Death overs avg ${t.avgDeathRuns.toFixed(1)}`}
                     >
-                      <div className="horiz-bar-meta">
-                        <span className="horiz-bar-label">
-                          <span
-                            className="mini-abbr"
-                            style={{ color: id.color, borderColor: id.color }}
-                          >
-                            {id.abbr}
-                          </span>
-                          {t.team}
-                        </span>
-                      </div>
-                      <div className="horiz-bar-track">
+                      <span className="team-row-label">
+                        <TeamBadge team={t.team} size="sm" />
+                        <span>{t.team}</span>
+                      </span>
+                      <div className="light-track">
                         <div
-                          className="horiz-bar-fill"
+                          className="light-fill"
                           style={{
                             width: `${(t.avgFirstInnings / maxTeamAvg) * 100}%`,
-                            background: id.color,
+                            backgroundColor: id.color,
                           }}
                         />
                       </div>
-                      <span className="horiz-bar-value">{t.avgFirstInnings.toFixed(1)}</span>
+                      <strong>{t.avgFirstInnings.toFixed(1)}</strong>
                     </div>
                   );
                 })}
               </div>
-              {hoveredTeam && (
-                <div className="chart-hover-bar tabular-nums" role="status">
-                  {(() => {
-                    const row = filteredTeams.find((x) => x.team === hoveredTeam);
-                    return row ? (
-                      <span>
-                        <strong>{row.team}:</strong> {row.matches} matches · Avg total{" "}
-                        {row.avgFirstInnings.toFixed(1)} · Death overs avg {row.avgDeathRuns.toFixed(1)}
-                      </span>
-                    ) : null;
-                  })()}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>
-                      <button
-                        type="button"
-                        className="sort-header-btn"
-                        onClick={() => toggleSort(teamSort, "team", setTeamSort)}
-                      >
-                        Team <ArrowUpDown size={12} aria-hidden="true" />
-                      </button>
-                    </th>
-                    <th>
-                      <button
-                        type="button"
-                        className="sort-header-btn"
-                        onClick={() => toggleSort(teamSort, "matches", setTeamSort)}
-                      >
-                        Matches <ArrowUpDown size={12} aria-hidden="true" />
-                      </button>
-                    </th>
-                    <th>
-                      <button
-                        type="button"
-                        className="sort-header-btn"
-                        onClick={() => toggleSort(teamSort, "avgFirstInnings", setTeamSort)}
-                      >
-                        Avg Total <ArrowUpDown size={12} aria-hidden="true" />
-                      </button>
-                    </th>
-                    <th>
-                      <button
-                        type="button"
-                        className="sort-header-btn"
-                        onClick={() => toggleSort(teamSort, "avgDeathRuns", setTeamSort)}
-                      >
-                        Overs 16–20 <ArrowUpDown size={12} aria-hidden="true" />
-                      </button>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="tabular-nums">
-                  {filteredTeams.map((t) => (
-                    <tr key={t.team}>
-                      <td>{t.team}</td>
-                      <td>{t.matches}</td>
-                      <td className="text-orange">{t.avgFirstInnings.toFixed(1)}</td>
-                      <td>{t.avgDeathRuns.toFixed(1)}</td>
+            ) : (
+              <div className="light-table-scroll">
+                <table className="editorial-table">
+                  <thead>
+                    <tr>
+                      <th>
+                        <button type="button" onClick={() => toggleSort(teamSort, "team", setTeamSort)}>
+                          Team <ArrowUpDown size={12} aria-hidden="true" />
+                        </button>
+                      </th>
+                      <th>
+                        <button type="button" onClick={() => toggleSort(teamSort, "matches", setTeamSort)}>
+                          Matches <ArrowUpDown size={12} aria-hidden="true" />
+                        </button>
+                      </th>
+                      <th>
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(teamSort, "avgFirstInnings", setTeamSort)}
+                        >
+                          Avg Total <ArrowUpDown size={12} aria-hidden="true" />
+                        </button>
+                      </th>
+                      <th>
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(teamSort, "avgDeathRuns", setTeamSort)}
+                        >
+                          Overs 16–20 <ArrowUpDown size={12} aria-hidden="true" />
+                        </button>
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </article>
+                  </thead>
+                  <tbody className="tabular-nums">
+                    {filteredTeams.map((t) => (
+                      <tr key={t.team}>
+                        <td>
+                          <span className="team-row-label">
+                            <TeamBadge team={t.team} size="sm" />
+                            <span>{t.team}</span>
+                          </span>
+                        </td>
+                        <td>{t.matches}</td>
+                        <td className="text-orange"><strong>{t.avgFirstInnings.toFixed(1)}</strong></td>
+                        <td>{t.avgDeathRuns.toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
 
-        <article className="editorial-block">
-          <div className="section-subhead">
-            <div>
-              <h2>Venue scoring profiles</h2>
-              <p className="muted">{filteredVenues.length} IPL grounds · highest scoring in orange</p>
-            </div>
-            <div className="segmented-toggle" role="group" aria-label="Venue view mode">
-              <button
-                type="button"
-                className={`seg-btn ${venueView === "chart" ? "is-active" : ""}`}
-                onClick={() => setVenueView("chart")}
-              >
-                Chart
-              </button>
-              <button
-                type="button"
-                className={`seg-btn ${venueView === "table" ? "is-active" : ""}`}
-                onClick={() => setVenueView("table")}
-              >
-                Table
-              </button>
-            </div>
-          </div>
-
-          {venueView === "chart" ? (
-            <div className="horiz-chart explorer-bars tabular-nums">
-              {filteredVenues.map((v) => (
-                <div
-                  key={v.venue}
-                  className="horiz-bar-row wide-label"
-                  title={`${v.venue}: ${v.matches} matches, High ${v.highScore}`}
+        {/* Venues Section */}
+        {showVenues && (
+          <section className="analytics-section-block" aria-labelledby="venues-heading">
+            <div className="analytics-sec-head">
+              <div>
+                <h2 id="venues-heading">Venue scoring profiles</h2>
+                <p className="text-muted-dark">{filteredVenues.length} grounds shown</p>
+              </div>
+              <div className="light-toggle" role="group" aria-label="Venue view mode">
+                <button
+                  type="button"
+                  className={venueView === "chart" ? "is-active" : ""}
+                  onClick={() => setVenueView("chart")}
                 >
-                  <div className="horiz-bar-meta">
-                    <span className="horiz-bar-label">{formatShortVenue(v.venue)}</span>
-                  </div>
-                  <div className="horiz-bar-track">
-                    <div
-                      className="horiz-bar-fill"
-                      style={{
-                        width: `${(v.avgFirstInnings / maxVenueAvg) * 100}%`,
-                        background: v.avgFirstInnings >= 188 ? "#FF6500" : "#737373",
-                      }}
-                    />
-                  </div>
-                  <span className="horiz-bar-value">{v.avgFirstInnings.toFixed(1)}</span>
-                </div>
-              ))}
+                  Chart
+                </button>
+                <button
+                  type="button"
+                  className={venueView === "table" ? "is-active" : ""}
+                  onClick={() => setVenueView("table")}
+                >
+                  Table
+                </button>
+              </div>
             </div>
-          ) : (
-            <div className="table-scroll">
-              <table>
+
+            {venueView === "chart" ? (
+              <div className="light-bar-list tabular-nums">
+                {filteredVenues.map((v) => (
+                  <div
+                    key={v.venue}
+                    className="light-bar-row-wide"
+                    title={`${v.matches} matches · Highest ${v.highScore}`}
+                  >
+                    <span>{formatShortVenue(v.venue)}</span>
+                    <div className="light-track">
+                      <div
+                        className="light-fill"
+                        style={{
+                          width: `${(v.avgFirstInnings / maxVenueAvg) * 100}%`,
+                          backgroundColor: v.avgFirstInnings >= 188 ? "#FF6500" : "#525252",
+                        }}
+                      />
+                    </div>
+                    <strong>{v.avgFirstInnings.toFixed(1)}</strong>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="light-table-scroll">
+                <table className="editorial-table">
+                  <thead>
+                    <tr>
+                      <th>
+                        <button type="button" onClick={() => toggleSort(venueSort, "venue", setVenueSort)}>
+                          Venue <ArrowUpDown size={12} aria-hidden="true" />
+                        </button>
+                      </th>
+                      <th>
+                        <button type="button" onClick={() => toggleSort(venueSort, "matches", setVenueSort)}>
+                          Matches <ArrowUpDown size={12} aria-hidden="true" />
+                        </button>
+                      </th>
+                      <th>
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(venueSort, "avgFirstInnings", setVenueSort)}
+                        >
+                          Avg Total <ArrowUpDown size={12} aria-hidden="true" />
+                        </button>
+                      </th>
+                      <th>
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(venueSort, "highScore", setVenueSort)}
+                        >
+                          Highest <ArrowUpDown size={12} aria-hidden="true" />
+                        </button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="tabular-nums">
+                    {filteredVenues.map((v) => (
+                      <tr key={v.venue}>
+                        <td>{v.venue}</td>
+                        <td>{v.matches}</td>
+                        <td className="text-orange"><strong>{v.avgFirstInnings.toFixed(1)}</strong></td>
+                        <td>{v.highScore}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Batters Section */}
+        {showBatters && (
+          <section className="analytics-section-block" aria-labelledby="batters-heading">
+            <div className="analytics-sec-head">
+              <div>
+                <h2 id="batters-heading">Featured batter strike-rate leaders</h2>
+                <p className="text-muted-dark">
+                  Verified 8-player subset from the 2023–2025 archive. Full 358-batter lookup is
+                  available in the Predictor.
+                </p>
+              </div>
+              <span className="text-muted-dark tabular-nums">{filteredPlayers.length} shown</span>
+            </div>
+
+            <div className="light-table-scroll">
+              <table className="editorial-table">
                 <thead>
                   <tr>
                     <th>
-                      <button
-                        type="button"
-                        className="sort-header-btn"
-                        onClick={() => toggleSort(venueSort, "venue", setVenueSort)}
-                      >
-                        Venue <ArrowUpDown size={12} aria-hidden="true" />
+                      <button type="button" onClick={() => toggleSort(playerSort, "player", setPlayerSort)}>
+                        Player <ArrowUpDown size={12} aria-hidden="true" />
+                      </button>
+                    </th>
+                    <th>Cricsheet ID</th>
+                    <th>
+                      <button type="button" onClick={() => toggleSort(playerSort, "innings", setPlayerSort)}>
+                        Innings <ArrowUpDown size={12} aria-hidden="true" />
                       </button>
                     </th>
                     <th>
                       <button
                         type="button"
-                        className="sort-header-btn"
-                        onClick={() => toggleSort(venueSort, "matches", setVenueSort)}
+                        onClick={() => toggleSort(playerSort, "avgStrikeRate", setPlayerSort)}
                       >
-                        Matches <ArrowUpDown size={12} aria-hidden="true" />
+                        Strike Rate <ArrowUpDown size={12} aria-hidden="true" />
                       </button>
                     </th>
-                    <th>
-                      <button
-                        type="button"
-                        className="sort-header-btn"
-                        onClick={() => toggleSort(venueSort, "avgFirstInnings", setVenueSort)}
-                      >
-                        Avg Total <ArrowUpDown size={12} aria-hidden="true" />
-                      </button>
-                    </th>
-                    <th>
-                      <button
-                        type="button"
-                        className="sort-header-btn"
-                        onClick={() => toggleSort(venueSort, "highScore", setVenueSort)}
-                      >
-                        Highest <ArrowUpDown size={12} aria-hidden="true" />
-                      </button>
-                    </th>
+                    <th>Boundary Rate</th>
                   </tr>
                 </thead>
                 <tbody className="tabular-nums">
-                  {filteredVenues.map((v) => (
-                    <tr key={v.venue}>
-                      <td>{v.venue}</td>
-                      <td>{v.matches}</td>
-                      <td className="text-orange">{v.avgFirstInnings.toFixed(1)}</td>
-                      <td>{v.highScore}</td>
+                  {filteredPlayers.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="empty-table-light">
+                        <span>No featured batter matched &ldquo;{playerQuery}&rdquo;.</span>
+                        <button
+                          type="button"
+                          className="btn-reset-light"
+                          onClick={() => setPlayerQuery("")}
+                        >
+                          Clear search
+                        </button>
+                      </td>
                     </tr>
-                  ))}
+                  ) : (
+                    filteredPlayers.map((p) => (
+                      <tr key={p.player}>
+                        <td><strong>{p.player}</strong></td>
+                        <td className="text-muted-dark">{p.canonicalId}</td>
+                        <td>{p.innings}</td>
+                        <td className="text-orange"><strong>{p.avgStrikeRate.toFixed(1)}</strong></td>
+                        <td>{p.boundaryRate}</td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
-          )}
-        </article>
+          </section>
+        )}
       </div>
-
-      <SeamDivider />
-
-      {/* Row 3: Sortable Featured Batter Strike Rate Leaders */}
-      <article className="editorial-block">
-        <div className="section-subhead">
-          <div>
-            <h2>Featured batter strike-rate leaders</h2>
-            <p className="muted">
-              Verified 8-player subset from the 2023–2025 development archive. Search by full name,
-              initials (V Kohli), or surname; full 358-batter lookup is available on the Predictor page.
-            </p>
-          </div>
-          <span className="count-caption tabular-nums">{filteredPlayers.length} shown</span>
-        </div>
-
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>
-                  <button
-                    type="button"
-                    className="sort-header-btn"
-                    onClick={() => toggleSort(playerSort, "player", setPlayerSort)}
-                  >
-                    Player <ArrowUpDown size={12} aria-hidden="true" />
-                  </button>
-                </th>
-                <th>Cricsheet ID</th>
-                <th>
-                  <button
-                    type="button"
-                    className="sort-header-btn"
-                    onClick={() => toggleSort(playerSort, "innings", setPlayerSort)}
-                  >
-                    Innings <ArrowUpDown size={12} aria-hidden="true" />
-                  </button>
-                </th>
-                <th>
-                  <button
-                    type="button"
-                    className="sort-header-btn"
-                    onClick={() => toggleSort(playerSort, "avgStrikeRate", setPlayerSort)}
-                  >
-                    Strike Rate <ArrowUpDown size={12} aria-hidden="true" />
-                  </button>
-                </th>
-                <th>Boundary Rate</th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
-              {filteredPlayers.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="empty-search-cell">
-                    <span>
-                      No featured leaderboard record matches &ldquo;{playerQuery}&rdquo; (this
-                      summary shows 8 verified batters without fabricating missing records).
-                    </span>
-                    <button
-                      type="button"
-                      className="btn-inline-reset"
-                      onClick={() => setPlayerQuery("")}
-                    >
-                      Clear player search
-                    </button>
-                  </td>
-                </tr>
-              ) : (
-                filteredPlayers.map((p) => (
-                  <tr key={p.player}>
-                    <td>{p.player}</td>
-                    <td className="muted">{p.canonicalId}</td>
-                    <td>{p.innings}</td>
-                    <td className="text-orange">{p.avgStrikeRate.toFixed(1)}</td>
-                    <td>{p.boundaryRate}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </article>
     </section>
   );
 }
