@@ -1,0 +1,107 @@
+import { AlertTriangle, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { AnimatedCounter } from "./AnimatedCounter";
+import { LoadingSkeleton } from "./LoadingSkeleton";
+import { PredictionResponse } from "../types";
+
+interface PredictionResultProps {
+  result: PredictionResponse | null;
+  loading: boolean;
+  isStale: boolean;
+}
+
+export function PredictionResult({ result, loading, isStale }: PredictionResultProps) {
+  if (loading) {
+    return (
+      <div className="panel-surface prediction-shell" role="status">
+        <LoadingSkeleton lines={4} height={22} label="Calculating first-innings projection..." />
+        <p className="muted center-text">Calculating first-innings projection...</p>
+      </div>
+    );
+  }
+
+  if (!result) {
+    return (
+      <div className="panel-surface empty-prediction-box" data-testid="prediction-empty">
+        <div className="empty-icon-ring" aria-hidden="true">
+          <Sparkles size={20} />
+        </div>
+        <h3>Ready for First-Innings Forecast</h3>
+        <p className="muted">
+          Submit the match state to compare the ML forecast against the Run-Rate projection.
+        </p>
+      </div>
+    );
+  }
+
+  const diff = result.predicted_final_score - result.run_rate_projection;
+  const isPositive = diff >= 0;
+
+  return (
+    <div
+      className={`panel-surface results-card ${isStale ? "results-stale" : ""}`}
+      data-testid="prediction-results"
+      aria-live="polite"
+    >
+      <div className="results-header">
+        <div>
+          <span className="eyebrow-sm">Predicted Final Score</span>
+          <strong className="hero-predicted-number tabular-nums" data-testid="predicted-total">
+            <AnimatedCounter value={Math.round(result.predicted_final_score)} durationMs={450} />
+          </strong>
+        </div>
+
+        <span className="badge-model">
+          {result.source === "api" ? "Live FastAPI" : "Offline Preview"} · {result.model_version}
+        </span>
+      </div>
+
+      {isStale && (
+        <div className="stale-banner" role="status">
+          <AlertTriangle size={15} aria-hidden="true" />
+          <span>
+            Match inputs modified — click <strong>Predict Final Score</strong> to update this forecast.
+          </span>
+        </div>
+      )}
+
+      <div className="prediction-subgrid tabular-nums">
+        <div className="submetric-box">
+          <span className="submetric-label">Predicted Remaining Runs</span>
+          <strong className="submetric-val text-teal" data-testid="predicted-remaining">
+            +{Math.round(result.predicted_remaining_runs)}
+          </strong>
+        </div>
+
+        <div className="submetric-box">
+          <span className="submetric-label">Traditional Projection (CRR × 20)</span>
+          <strong className="submetric-val text-lavender" data-testid="run-rate-projection">
+            {Math.round(result.run_rate_projection)}
+          </strong>
+        </div>
+
+        <div className="submetric-box">
+          <span className="submetric-label">Difference vs Projection</span>
+          <strong
+            className={`submetric-val ${isPositive ? "text-positive" : "text-negative"}`}
+            data-testid="projection-diff"
+          >
+            {isPositive ? (
+              <TrendingUp size={15} aria-hidden="true" />
+            ) : (
+              <TrendingDown size={15} aria-hidden="true" />
+            )}
+            <span>{isPositive ? `▲ +${diff.toFixed(1)} runs` : `▼ ${diff.toFixed(1)} runs`}</span>
+          </strong>
+        </div>
+      </div>
+
+      {result.fallback_warnings.length > 0 && (
+        <ul className="warning-list" aria-label="Fallback notices">
+          {result.fallback_warnings.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
